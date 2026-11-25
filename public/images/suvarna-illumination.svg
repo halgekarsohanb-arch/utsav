@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="soudhaSky" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#14072E"/>
+      <stop offset="0.55" stop-color="#2D155B"/>
+      <stop offset="1" stop-color="#4A2580"/>
+    </linearGradient>
+    <radialGradient id="domeGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(640 280) scale(420 260)">
+      <stop offset="0" stop-color="#1CE8D0" stop-opacity="0.38"/>
+      <stop offset="0.6" stop-color="#E845A6" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#14072E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#soudhaSky)"/>
+  <rect width="1280" height="720" fill="url(#domeGlow)"/>
+  <!-- Light Beams -->
+  <path d="M260 620L420 120h80L340 620H260z" fill="#1CE8D0" opacity="0.12"/>
+  <path d="M940 620L780 120h80l160 500H940z" fill="#E845A6" opacity="0.14"/>
+  <!-- Monumental Suvarna Vidhana Soudha Silhouette -->
+  <rect x="190" y="370" width="900" height="210" rx="8" fill="#220E47" stroke="#1CE8D0" stroke-width="3"/>
+  <!-- Central Dome -->
+  <path d="M510 370c0-82 58-140 130-140s130 58 130 140H510z" fill="#321668" stroke="#E845A6" stroke-width="4"/>
+  <rect x="632" y="185" width="16" height="45" fill="#F59E0B"/>
+  <!-- Side Cupolas -->
+  <path d="M250 370c0-42 32-72 70-72s70 30 70 72H250z" fill="#2B1258" stroke="#1CE8D0" stroke-width="3"/>
+  <path d="M890 370c0-42 32-72 70-72s70 30 70 72H890z" fill="#2B1258" stroke="#1CE8D0" stroke-width="3"/>
+  <!-- Illuminated Pillars -->
+  <g fill="#F59E0B" opacity="0.8">
+    <rect x="240" y="405" width="14" height="140" rx="4"/>
+    <rect x="300" y="405" width="14" height="140" rx="4"/>
+    <rect x="360" y="405" width="14" height="140" rx="4"/>
+    <rect x="540" y="405" width="16" height="140" rx="4"/>
+    <rect x="600" y="405" width="16" height="140" rx="4"/>
+    <rect x="664" y="405" width="16" height="140" rx="4"/>
+    <rect x="724" y="405" width="16" height="140" rx="4"/>
+    <rect x="906" y="405" width="14" height="140" rx="4"/>
+    <rect x="966" y="405" width="14" height="140" rx="4"/>
+    <rect x="1026" y="405" width="14" height="140" rx="4"/>
+  </g>
+  <!-- Promenade Reflecting Lawn -->
+  <rect x="0" y="580" width="1280" height="140" fill="#12062B"/>
+  <ellipse cx="640" cy="645" rx="340" ry="24" fill="#1CE8D0" opacity="0.18"/>
+</svg>

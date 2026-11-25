@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E0B42"/>
+      <stop offset="0.55" stop-color="#3A1F6D"/>
+      <stop offset="1" stop-color="#5B247A"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(360 280) scale(360)">
+      <stop offset="0" stop-color="#1CE8D0" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#1CE8D0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowMag" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(920 260) scale(380)">
+      <stop offset="0" stop-color="#E845A6" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#E845A6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect width="1280" height="720" fill="url(#glowCyan)"/>
+  <rect width="1280" height="720" fill="url(#glowMag)"/>
+  <!-- Starburst Fireworks -->
+  <g stroke="#1CE8D0" stroke-width="3" stroke-linecap="round" opacity="0.75">
+    <path d="M360 120v60M360 260v60M260 220h60M400 220h60M290 150l42 42M388 248l42 42M430 150l-42 42M332 248l-42 42"/>
+  </g>
+  <g stroke="#E845A6" stroke-width="3" stroke-linecap="round" opacity="0.8">
+    <path d="M920 90v70M920 250v70M805 205h70M965 205h70M838 123l50 50M952 237l50 50M1002 123l-50 50M888 237l-50 50"/>
+  </g>
+  <!-- Illuminated Kirloskar Rd Heritage Arches -->
+  <path d="M120 640V320c0-110 90-190 200-190h640c110 0 200 80 200 190v320" stroke="#1CE8D0" stroke-width="6" opacity="0.7"/>
+  <path d="M170 640V340c0-88 72-155 160-155h620c88 0 160 67 160 155v300" stroke="#E845A6" stroke-width="4" stroke-dasharray="14 10" opacity="0.85"/>
+  <!-- Marigold Festoon Garlands -->
+  <path d="M120 290Q380 390 640 290T1160 290" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/>
+  <path d="M120 330Q380 430 640 330T1160 330" stroke="#FBBF24" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 16"/>
+  <!-- Procession Chariot Silhouette -->
+  <rect x="440" y="370" width="400" height="190" rx="18" fill="#230E48" stroke="#F59E0B" stroke-width="4"/>
+  <path d="M510 370l130-115 130 115H510z" fill="#321666" stroke="#1CE8D0" stroke-width="4"/>
+  <circle cx="640" cy="310" r="36" fill="#E845A6" opacity="0.9"/>
+  <circle cx="510" cy="575" r="38" fill="#170933" stroke="#F59E0B" stroke-width="6"/>
+  <circle cx="770" cy="575" r="38" fill="#170933" stroke="#F59E0B" stroke-width="6"/>
+  <!-- Crowd & Dhol Tasha Silhouettes -->
+  <rect x="0" y="590" width="1280" height="130" fill="#14072D"/>
+  <g fill="#1D0B40">
+    <circle cx="140" cy="545" r="24"/><rect x="115" y="570" width="50" height="70" rx="14"/>
+    <circle cx="220" cy="535" r="26"/><rect x="192" y="562" width="56" height="78" rx="14"/>
+    <circle cx="310" cy="548" r="24"/><rect x="285" y="572" width="50" height="68" rx="14"/>
+    <circle cx="960" cy="545" r="24"/><rect x="935" y="570" width="50" height="70" rx="14"/>
+    <circle cx="1050" cy="535" r="26"/><rect x="1022" y="562" width="56" height="78" rx="14"/>
+    <circle cx="1140" cy="548" r="24"/><rect x="1115" y="572" width="50" height="68" rx="14"/>
+  </g>
+</svg>
