@@ -9,6 +9,7 @@ import {
   Users
 } from 'lucide-react';
 import { HeroStarburstArt } from './BrandMark';
+import { getCategoryFallbackImage } from '../data/belagaviEvents';
 
 export function HeroSection({
   featuredEvents,
@@ -16,18 +17,26 @@ export function HeroSection({
   bookmarkedIds,
   onToggleBookmark,
   onSelectEvent,
-  onNavigate
+  onNavigate,
+  lang,
+  t
 }) {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const current = featuredEvents[spotlightIndex % featuredEvents.length] || featuredEvents[0];
   const isSaved = current ? bookmarkedIds.includes(current.id) : false;
+
+  const displayTitle = current
+    ? lang === 'kn'
+      ? current.titleKn || current.title
+      : current.title
+    : '';
 
   return (
     <section
       id="top"
       className="hero-canvas"
       style={{
-        paddingBlock: '36px 48px',
+        paddingBlock: '36px 52px',
         color: '#FFFFFF'
       }}
     >
@@ -52,34 +61,34 @@ export function HeroSection({
               }}
             >
               <span className="live-dot" />
-              <span>Belagavi Community Pulse · Nov–Dec 2026 Season</span>
+              <span>{t.heroBadge}</span>
             </div>
 
             <h1
               className="font-display"
               style={{
-                fontSize: 'clamp(2rem, 4.2vw, 3.3rem)',
+                fontSize: 'clamp(1.95rem, 4.1vw, 3.2rem)',
                 fontWeight: 800,
-                lineHeight: 1.08,
+                lineHeight: 1.1,
                 margin: '0 0 16px'
               }}
             >
-              Every festival,{' '}
-              <span style={{ color: '#1CE8D0' }}>procession</span> &amp;{' '}
-              <span style={{ color: '#E845A6' }}>cultural night</span> in Belagavi.
+              {t.heroTitlePrefix}{' '}
+              <span style={{ color: '#1CE8D0' }}>{t.heroTitleProcession}</span>{' '}
+              {t.heroTitleAnd}{' '}
+              <span style={{ color: '#E845A6' }}>{t.heroTitleCultural}</span>{' '}
+              {t.heroTitleSuffix}
             </h1>
 
             <p
               style={{
-                fontSize: '1.03rem',
-                color: 'rgba(255,255,255,0.84)',
+                fontSize: '1.01rem',
+                color: 'rgba(255,255,255,0.86)',
                 maxWidth: 560,
                 margin: '0 0 24px'
               }}
             >
-              Your centralized guide to Belagavi’s gathering spots — from Kirloskar Road Shobha
-              Yatras and Kapileshwar Jatras to GIT college fests and Rangmandir classical sabhas,
-              complete with exact crowd locations, parking notes, and schedules.
+              {t.heroDescription}
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 28 }}>
@@ -100,7 +109,7 @@ export function HeroSection({
                   boxShadow: '0 10px 26px rgba(28, 232, 208, 0.3)'
                 }}
               >
-                Explore Events
+                {t.exploreCta}
                 <ArrowRight size={17} />
               </button>
 
@@ -121,11 +130,10 @@ export function HeroSection({
                 }}
               >
                 <MapPin size={16} color="#E845A6" />
-                Live Crowd Zones
+                {t.crowdMapCta}
               </button>
             </div>
 
-            {/* Quick Community Stats */}
             <div
               style={{
                 display: 'grid',
@@ -138,24 +146,24 @@ export function HeroSection({
                 <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#1CE8D0' }}>
                   {totalEvents}
                 </div>
-                <div style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.75)' }}>
-                  Verified Local Events
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.78)' }}>
+                  {t.stats.events}
                 </div>
               </div>
               <div className="glass-dark" style={{ padding: '12px 14px', borderRadius: 14 }}>
                 <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#E845A6' }}>
-                  7 Zones
+                  10 Zones
                 </div>
-                <div style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.75)' }}>
-                  Tracked Crowd Hubs
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.78)' }}>
+                  {t.stats.zones}
                 </div>
               </div>
               <div className="glass-dark" style={{ padding: '12px 14px', borderRadius: 14 }}>
                 <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#FFFFFF' }}>
-                  Free &amp; Live
+                  Leaflet
                 </div>
-                <div style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.75)' }}>
-                  Timings &amp; Route Info
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.78)' }}>
+                  {t.stats.access}
                 </div>
               </div>
             </div>
@@ -173,8 +181,11 @@ export function HeroSection({
             >
               <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden' }}>
                 <img
-                  src={current.coverImage}
-                  alt={current.title}
+                  src={current.coverImage || getCategoryFallbackImage(current.category)}
+                  alt={displayTitle}
+                  onError={(e) => {
+                    e.currentTarget.src = getCategoryFallbackImage(current.category);
+                  }}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
                 <div
@@ -211,7 +222,7 @@ export function HeroSection({
                     }}
                   >
                     <Sparkles size={13} />
-                    Spotlight · {current.status}
+                    {t.spotlightLabel} · {t.statuses[current.dynamicStatus] || current.dynamicStatus}
                   </span>
 
                   <button
@@ -236,10 +247,10 @@ export function HeroSection({
 
                 <div style={{ position: 'absolute', bottom: 14, left: 16, right: 16 }}>
                   <div style={{ fontSize: '0.76rem', color: '#1CE8D0', fontWeight: 700, marginBottom: 4 }}>
-                    {current.neighborhood} · {current.category}
+                    {current.neighborhood} · {t.categories[current.category] || current.category}
                   </div>
-                  <h2 className="font-display" style={{ margin: 0, fontSize: '1.28rem', lineHeight: 1.2 }}>
-                    {current.title}
+                  <h2 className="font-display" style={{ margin: 0, fontSize: '1.24rem', lineHeight: 1.2 }}>
+                    {displayTitle}
                   </h2>
                 </div>
               </div>
@@ -254,7 +265,7 @@ export function HeroSection({
                     marginBottom: 14
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <Calendar size={15} color="#1CE8D0" />
                     <span>{current.dateLabel}</span>
                     <span style={{ opacity: 0.45 }}>•</span>
@@ -267,7 +278,9 @@ export function HeroSection({
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Users size={15} color="#1CE8D0" />
-                    <span>{current.expectedAttendance} ({current.crowdLevel})</span>
+                    <span>
+                      {current.expectedAttendance} ({t.crowdLevels[current.crowdLevel] || current.crowdLevel})
+                    </span>
                   </div>
                 </div>
 
@@ -317,7 +330,7 @@ export function HeroSection({
                       fontSize: '0.82rem'
                     }}
                   >
-                    Full Schedule &amp; Media
+                    {t.fullScheduleMedia}
                     <ArrowRight size={14} />
                   </button>
                 </div>

@@ -1,33 +1,48 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, CalendarDays, Clock, MapPin } from 'lucide-react';
+import { Bookmark, CalendarDays, MapPin } from 'lucide-react';
+import { formatHumanScheduleDate, parseTimeToMinutes } from '../utils/calendar';
 
-export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSelectEvent }) {
+export function ScheduleTimeline({
+  events,
+  bookmarkedIds,
+  onToggleBookmark,
+  onSelectEvent,
+  lang,
+  t
+}) {
   const [selectedDay, setSelectedDay] = useState('all');
 
   const uniqueDates = useMemo(() => {
-    const dates = Array.from(new Set(events.map((e) => e.startDateISO))).sort();
-    return dates;
+    return Array.from(new Set(events.map((e) => e.startDateISO).filter(Boolean))).sort();
   }, [events]);
 
   const timelineSlots = useMemo(() => {
     const filtered =
       selectedDay === 'all' ? events : events.filter((ev) => ev.startDateISO === selectedDay);
 
-    return filtered.flatMap((ev) =>
-      (ev.schedule || []).map((slot, idx) => ({
-        key: `${ev.id}-${idx}`,
-        event: ev,
-        dateLabel: ev.dateLabel,
-        startDateISO: ev.startDateISO,
-        time: slot.time,
-        slotTitle: slot.title,
-        spot: slot.spot
-      }))
-    );
-  }, [events, selectedDay]);
+    return filtered
+      .flatMap((ev) =>
+        (ev.schedule || []).map((slot, idx) => ({
+          key: `${ev.id}-${idx}`,
+          event: ev,
+          dateLabel: ev.dateLabel,
+          humanDate: formatHumanScheduleDate(ev.startDateISO, lang),
+          startDateISO: ev.startDateISO,
+          time: slot.time,
+          timeSort: parseTimeToMinutes(slot.time) ?? 0,
+          slotTitle: slot.title,
+          spot: slot.spot
+        }))
+      )
+      .sort((a, b) => {
+        const d = (a.startDateISO || '').localeCompare(b.startDateISO || '');
+        if (d !== 0) return d;
+        return a.timeSort - b.timeSort;
+      });
+  }, [events, selectedDay, lang]);
 
   return (
-    <section id="schedule" style={{ paddingBlock: '52px' }}>
+    <section id="schedule" style={{ paddingBlock: '52px', background: 'var(--bg-page)' }}>
       <div className="container">
         <div
           style={{
@@ -54,14 +69,17 @@ export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSe
               }}
             >
               <CalendarDays size={14} />
-              Master Cultural &amp; Procession Timetable
+              {t.scheduleEyebrow}
             </span>
             <h2 className="font-display" style={{ margin: 0, fontSize: 'clamp(1.5rem, 2.8vw, 2.1rem)' }}>
-              Event Timings &amp; Stage Schedule
+              {t.scheduleTitle}
             </h2>
           </div>
 
-          <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', maxWidth: '100%' }}>
+          <div
+            className="no-scrollbar"
+            style={{ display: 'flex', gap: 8, overflowX: 'auto', maxWidth: '100%' }}
+          >
             <button
               type="button"
               onClick={() => setSelectedDay('all')}
@@ -79,31 +97,33 @@ export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSe
                 whiteSpace: 'nowrap'
               }}
             >
-              All Upcoming Days
+              {t.allUpcomingDays}
             </button>
-            {uniqueDates.map((iso) => (
-              <button
-                key={iso}
-                type="button"
-                onClick={() => setSelectedDay(iso)}
-                className="font-mono"
-                style={{
-                  padding: '7px 13px',
-                  borderRadius: '9999px',
-                  border:
-                    selectedDay === iso
-                      ? '1px solid var(--brand-violet-800)'
-                      : '1px solid var(--border-strong)',
-                  background: selectedDay === iso ? 'var(--brand-violet-800)' : 'var(--bg-card)',
-                  color: selectedDay === iso ? '#FFFFFF' : 'var(--text-primary)',
-                  fontWeight: 600,
-                  fontSize: '0.78rem',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                {iso}
-              </button>
-            ))}
+            {uniqueDates.map((iso) => {
+              const label = formatHumanScheduleDate(iso, lang);
+              return (
+                <button
+                  key={iso}
+                  type="button"
+                  onClick={() => setSelectedDay(iso)}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '9999px',
+                    border:
+                      selectedDay === iso
+                        ? '1px solid var(--brand-violet-800)'
+                        : '1px solid var(--border-strong)',
+                    background: selectedDay === iso ? 'var(--brand-violet-800)' : 'var(--bg-card)',
+                    color: selectedDay === iso ? '#FFFFFF' : 'var(--text-primary)',
+                    fontWeight: 600,
+                    fontSize: '0.8rem',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -116,8 +136,10 @@ export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSe
             boxShadow: 'var(--shadow-sm)'
           }}
         >
-          {timelineSlots.slice(0, 12).map((item, idx) => {
+          {timelineSlots.slice(0, 14).map((item, idx) => {
             const saved = bookmarkedIds.includes(item.event.id);
+            const evTitle =
+              lang === 'kn' ? item.event.titleKn || item.event.title : item.event.title;
             return (
               <div
                 key={item.key}
@@ -128,25 +150,25 @@ export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSe
                   gap: 12,
                   padding: '15px 20px',
                   borderTop: idx === 0 ? 'none' : '1px solid var(--border-subtle)',
-                  background: idx % 2 === 1 ? 'var(--bg-page)' : 'transparent'
+                  background: idx % 2 === 1 ? 'var(--bg-subtle)' : 'transparent'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <span
                     className="font-mono"
                     style={{
                       padding: '5px 10px',
                       borderRadius: 8,
                       background: 'var(--brand-violet-100)',
-                      color: 'var(--brand-violet-800)',
+                      color: 'var(--brand-violet-700)',
                       fontSize: '0.8rem',
                       fontWeight: 700
                     }}
                   >
                     {item.time}
                   </span>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    {item.dateLabel}
+                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                    {item.humanDate}
                   </span>
                 </div>
 
@@ -163,7 +185,7 @@ export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSe
                     {item.slotTitle}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--brand-violet-600)', fontWeight: 600 }}>
-                    {item.event.title}
+                    {evTitle}
                   </div>
                 </div>
 
@@ -202,7 +224,7 @@ export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSe
                     }}
                   >
                     <Bookmark size={13} fill={saved ? 'currentColor' : 'none'} />
-                    {saved ? 'In Plan' : 'Save'}
+                    {saved ? t.inPlanBtn : t.saveBtn}
                   </button>
                   <button
                     type="button"
@@ -217,7 +239,7 @@ export function ScheduleTimeline({ events, bookmarkedIds, onToggleBookmark, onSe
                       fontWeight: 700
                     }}
                   >
-                    Details
+                    {t.detailsBtn}
                   </button>
                 </div>
               </div>

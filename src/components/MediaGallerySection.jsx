@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Camera, Film, Pause, Play, Sparkles, X } from 'lucide-react';
+import { getCategoryFallbackImage } from '../data/belagaviEvents';
 
 export function VideoReelModal({ event, onClose }) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
 
+  const fallbackImg = event ? getCategoryFallbackImage(event.category) : '';
   const slides = event?.gallery?.length
     ? event.gallery
-    : [{ url: event?.coverImage, caption: event?.title }];
+    : [{ url: event?.coverImage || fallbackImg, caption: event?.title }];
 
   useEffect(() => {
     if (!event || !isPlaying) return undefined;
@@ -98,11 +100,13 @@ export function VideoReelModal({ event, onClose }) {
           </button>
         </div>
 
-        {/* Simulated Reel Viewport */}
         <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', background: '#0E0620' }}>
           <img
-            src={activeSlide.url}
+            src={activeSlide.url || fallbackImg}
             alt={activeSlide.caption}
+            onError={(e) => {
+              e.currentTarget.src = fallbackImg;
+            }}
             style={{
               width: '100%',
               height: '100%',
@@ -147,7 +151,6 @@ export function VideoReelModal({ event, onClose }) {
           </div>
         </div>
 
-        {/* Controls */}
         <div style={{ padding: '14px 18px', display: 'grid', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button
@@ -210,21 +213,22 @@ export function VideoReelModal({ event, onClose }) {
   );
 }
 
-export function MediaGallerySection({ events, onPlayVideo, onSelectEvent }) {
+export function MediaGallerySection({ events, onPlayVideo, onSelectEvent, lang, t }) {
   const [filterType, setFilterType] = useState('all');
 
-  const mediaCards = events.slice(0, 6);
+  const mediaCards = events.slice(0, 9);
 
   return (
     <section
       id="media-gallery"
-      className="hero-canvas"
       style={{
         paddingBlock: '56px',
-        color: '#FFFFFF'
+        background: 'var(--bg-media-band)',
+        color: 'var(--media-text)',
+        borderTop: '1px solid var(--border-subtle)'
       }}
     >
-      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+      <div className="container">
         <div
           style={{
             display: 'flex',
@@ -245,23 +249,23 @@ export function MediaGallerySection({ events, onPlayVideo, onSelectEvent }) {
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
-                color: '#1CE8D0',
+                color: 'var(--brand-violet-600)',
                 marginBottom: 6
               }}
             >
               <Camera size={14} />
-              Belagavi Visual Archive &amp; Video Reels
+              {t.mediaEyebrow}
             </span>
             <h2 className="font-display" style={{ margin: 0, fontSize: 'clamp(1.5rem, 2.8vw, 2.1rem)' }}>
-              Photos, Stage Previews &amp; Procession Reels
+              {t.mediaTitle}
             </h2>
           </div>
 
           <div style={{ display: 'flex', gap: 8 }}>
             {[
-              { id: 'all', label: 'All Media' },
-              { id: 'reels', label: 'Video Reels' },
-              { id: 'photos', label: 'Photo Stories' }
+              { id: 'all', label: t.allMedia },
+              { id: 'reels', label: t.videoReels },
+              { id: 'photos', label: t.photoStories }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -272,11 +276,11 @@ export function MediaGallerySection({ events, onPlayVideo, onSelectEvent }) {
                   borderRadius: '9999px',
                   border:
                     filterType === tab.id
-                      ? '1px solid #1CE8D0'
-                      : '1px solid rgba(255,255,255,0.2)',
+                      ? '1px solid var(--brand-violet-800)'
+                      : '1px solid var(--border-strong)',
                   background:
-                    filterType === tab.id ? 'rgba(28,232,208,0.18)' : 'rgba(255,255,255,0.06)',
-                  color: filterType === tab.id ? '#1CE8D0' : '#FFFFFF',
+                    filterType === tab.id ? 'var(--brand-violet-800)' : 'var(--bg-card)',
+                  color: filterType === tab.id ? '#FFFFFF' : 'var(--text-primary)',
                   fontSize: '0.8rem',
                   fontWeight: 700
                 }}
@@ -288,113 +292,140 @@ export function MediaGallerySection({ events, onPlayVideo, onSelectEvent }) {
         </div>
 
         <div className="events-grid">
-          {mediaCards.map((ev) => (
-            <div
-              key={ev.id}
-              className="glass-dark"
-              style={{
-                borderRadius: 18,
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column'
-              }}
-            >
-              <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden' }}>
-                <img
-                  src={ev.coverImage}
-                  alt={ev.title}
-                  loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(180deg, transparent 35%, rgba(18,8,38,0.86) 100%)'
-                  }}
-                />
-                {filterType !== 'photos' && (
-                  <button
-                    type="button"
-                    onClick={() => onPlayVideo(ev)}
-                    aria-label={`Play reel for ${ev.title}`}
+          {mediaCards.map((ev) => {
+            const fallbackUrl = getCategoryFallbackImage(ev.category);
+            const thumbUrl =
+              filterType === 'reels'
+                ? ev.videoReel?.thumbnailUrl || ev.coverImage || fallbackUrl
+                : ev.coverImage || fallbackUrl;
+            const titleText =
+              filterType === 'reels'
+                ? ev.videoReel?.title || ev.title
+                : lang === 'kn'
+                  ? ev.titleKn || ev.title
+                  : ev.title;
+
+            return (
+              <div
+                key={ev.id}
+                className="event-card"
+                style={{
+                  background: 'var(--bg-media-card)',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column'
+                }}
+              >
+                <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden' }}>
+                  <img
+                    src={thumbUrl}
+                    alt={titleText}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.src = fallbackUrl;
+                    }}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                  <div
                     style={{
                       position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      width: 52,
-                      height: 52,
-                      borderRadius: '9999px',
-                      border: '2px solid #FFFFFF',
-                      background: 'rgba(232, 69, 166, 0.9)',
-                      color: '#FFFFFF',
-                      display: 'inline-flex',
+                      inset: 0,
+                      background: 'linear-gradient(180deg, transparent 35%, rgba(18,8,38,0.86) 100%)'
+                    }}
+                  />
+                  {filterType !== 'photos' && (
+                    <button
+                      type="button"
+                      onClick={() => onPlayVideo(ev)}
+                      aria-label={`Play reel for ${ev.title}`}
+                      style={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 52,
+                        height: 52,
+                        borderRadius: '9999px',
+                        border: '2px solid #FFFFFF',
+                        background: 'rgba(232, 69, 166, 0.92)',
+                        color: '#FFFFFF',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '0 8px 24px rgba(0,0,0,0.45)'
+                      }}
+                    >
+                      <Play size={20} fill="#FFFFFF" />
+                    </button>
+                  )}
+
+                  <div
+                    style={{
+                      position: 'absolute',
+                      bottom: 10,
+                      left: 12,
+                      right: 12,
+                      display: 'flex',
+                      justifyContent: 'space-between',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 8px 24px rgba(0,0,0,0.45)'
+                      fontSize: '0.75rem',
+                      color: '#FFFFFF'
                     }}
                   >
-                    <Play size={20} fill="#FFFFFF" />
-                  </button>
-                )}
+                    <span style={{ color: '#1CE8D0', fontWeight: 700 }}>{ev.neighborhood}</span>
+                    <span className="font-mono" style={{ opacity: 0.92 }}>
+                      {ev.videoReel?.duration || '01:45'}
+                    </span>
+                  </div>
+                </div>
 
                 <div
                   style={{
-                    position: 'absolute',
-                    bottom: 10,
-                    left: 12,
-                    right: 12,
+                    padding: '14px 16px',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    fontSize: '0.75rem'
+                    gap: 10
                   }}
                 >
-                  <span style={{ color: '#1CE8D0', fontWeight: 700 }}>{ev.neighborhood}</span>
-                  <span className="font-mono" style={{ opacity: 0.9 }}>
-                    {ev.videoReel?.duration || '01:45'}
-                  </span>
-                </div>
-              </div>
-
-              <div style={{ padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    className="font-display"
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      className="font-display"
+                      style={{
+                        fontWeight: 700,
+                        fontSize: '0.96rem',
+                        color: 'var(--media-text)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}
+                    >
+                      {titleText}
+                    </div>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--media-muted)' }}>
+                      {ev.gallery?.length || 1} photos · {ev.venueName}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectEvent(ev)}
                     style={{
+                      padding: '6px 12px',
+                      borderRadius: '9999px',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--bg-subtle)',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
-                      fontSize: '0.96rem',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
+                      flexShrink: 0
                     }}
                   >
-                    {ev.videoReel?.title || ev.title}
-                  </div>
-                  <div style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.72)' }}>
-                    {ev.gallery?.length || 1} photos · {ev.venueName}
-                  </div>
+                    {t.galleryBtn}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectEvent(ev)}
-                  style={{
-                    padding: '6px 11px',
-                    borderRadius: '9999px',
-                    border: '1px solid rgba(255,255,255,0.24)',
-                    background: 'rgba(255,255,255,0.08)',
-                    color: '#FFFFFF',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    flexShrink: 0
-                  }}
-                >
-                  Gallery
-                </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

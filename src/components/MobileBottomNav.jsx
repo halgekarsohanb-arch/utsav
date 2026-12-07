@@ -1,13 +1,13 @@
 import React from 'react';
 import { Bookmark, CalendarDays, Compass, Film, MapPin } from 'lucide-react';
 
-export function MobileBottomNav({ activeSection, onNavigate, savedCount, onOpenPlanner }) {
+export function MobileBottomNav({ activeSection, onNavigate, savedCount, onOpenPlanner, t }) {
   const items = [
-    { id: 'explore', label: 'Explore', icon: Compass },
-    { id: 'schedule', label: 'Schedule', icon: CalendarDays },
-    { id: 'map', label: 'Crowd Map', icon: MapPin },
-    { id: 'media', label: 'Media', icon: Film },
-    { id: 'saved', label: `Plan (${savedCount})`, icon: Bookmark }
+    { id: 'explore', label: t.nav.explore, icon: Compass },
+    { id: 'schedule', label: t.nav.schedule, icon: CalendarDays },
+    { id: 'map', label: t.nav.map, icon: MapPin },
+    { id: 'media', label: t.nav.media, icon: Film },
+    { id: 'saved', label: `${t.myPlan} (${savedCount})`, icon: Bookmark }
   ];
 
   return (
@@ -32,7 +32,7 @@ export function MobileBottomNav({ activeSection, onNavigate, savedCount, onOpenP
               padding: '4px 2px',
               color: active ? 'var(--brand-violet-700)' : 'var(--text-muted)',
               fontWeight: active ? 700 : 600,
-              fontSize: '0.68rem'
+              fontSize: '0.67rem'
             }}
           >
             <Icon

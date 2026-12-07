@@ -9,11 +9,27 @@ import {
   MapPin,
   Users
 } from 'lucide-react';
+import { getCategoryFallbackImage } from '../data/belagaviEvents';
 import { getCrowdBadgeStyle } from '../utils/calendar';
 
-export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onPlayVideo }) {
+export function EventCard({
+  event,
+  isBookmarked,
+  onToggleBookmark,
+  onSelect,
+  onPlayVideo,
+  lang,
+  t
+}) {
   const crowdStyle = getCrowdBadgeStyle(event.crowdLevel);
-  const isLive = event.status === 'Live Now';
+  const dynamicStatus = event.dynamicStatus || event.status;
+  const isLive = dynamicStatus === 'Live Now';
+  const isCompleted = dynamicStatus === 'Completed';
+
+  const primaryTitle = lang === 'kn' ? event.titleKn || event.title : event.title;
+  const secondaryTitle = lang === 'kn' ? event.title : event.titleKn || event.localTag;
+  const displaySummary = lang === 'kn' ? event.summaryKn || event.summary : event.summary;
+  const fallbackUrl = getCategoryFallbackImage(event.category);
 
   return (
     <article
@@ -25,7 +41,7 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
         height: '100%'
       }}
     >
-      {/* Card Image */}
+      {/* Unified 16:9 Cover Media */}
       <div
         onClick={() => onSelect(event)}
         role="button"
@@ -41,13 +57,19 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
           aspectRatio: '16 / 9',
           overflow: 'hidden',
           cursor: 'pointer',
-          background: '#241049'
+          background: '#241049',
+          flexShrink: 0
         }}
       >
         <img
-          src={event.coverImage}
-          alt={event.title}
+          src={event.coverImage || fallbackUrl}
+          alt={primaryTitle}
           loading="lazy"
+          onError={(e) => {
+            if (e.currentTarget.src !== window.location.origin + fallbackUrl) {
+              e.currentTarget.src = fallbackUrl;
+            }
+          }}
           style={{
             width: '100%',
             height: '100%',
@@ -59,11 +81,11 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(20,8,45,0.12) 40%, rgba(20,8,45,0.78) 100%)'
+            background: 'linear-gradient(180deg, rgba(20,8,45,0.16) 35%, rgba(20,8,45,0.84) 100%)'
           }}
         />
 
-        {/* Top Badges */}
+        {/* Top Badges: Dynamic Status + Bookmark */}
         <div
           style={{
             position: 'absolute',
@@ -85,14 +107,18 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
               borderRadius: '9999px',
               fontSize: '0.73rem',
               fontWeight: 700,
-              background: isLive ? 'rgba(232, 69, 166, 0.94)' : 'rgba(24, 12, 48, 0.82)',
-              color: isLive ? '#FFFFFF' : '#1CE8D0',
+              background: isLive
+                ? 'rgba(232, 69, 166, 0.94)'
+                : isCompleted
+                  ? 'rgba(30, 27, 46, 0.88)'
+                  : 'rgba(24, 12, 48, 0.84)',
+              color: isLive ? '#FFFFFF' : isCompleted ? '#CBD5E1' : '#1CE8D0',
               border: '1px solid rgba(255,255,255,0.16)',
               backdropFilter: 'blur(8px)'
             }}
           >
             {isLive && <span className="live-dot" style={{ backgroundColor: '#FFFFFF' }} />}
-            {event.status}
+            {t.statuses[dynamicStatus] || dynamicStatus}
           </span>
 
           <button
@@ -119,7 +145,7 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
           </button>
         </div>
 
-        {/* Bottom Overlay Chips */}
+        {/* Bottom Media Overlay: Category Badge + Gallery/Reel Pills */}
         <div
           style={{
             position: 'absolute',
@@ -136,14 +162,14 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
             style={{
               padding: '4px 10px',
               borderRadius: '9999px',
-              background: 'rgba(255,255,255,0.16)',
+              background: 'rgba(255,255,255,0.18)',
               backdropFilter: 'blur(8px)',
               color: '#FFFFFF',
               fontSize: '0.73rem',
               fontWeight: 600
             }}
           >
-            {event.category}
+            {t.categories[event.category] || event.category}
           </span>
 
           <div style={{ display: 'flex', gap: 6 }}>
@@ -177,21 +203,21 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
                   padding: '3px 9px',
                   borderRadius: '9999px',
                   border: '1px solid rgba(28,232,208,0.45)',
-                  background: 'rgba(28,232,208,0.18)',
+                  background: 'rgba(28,232,208,0.2)',
                   color: '#1CE8D0',
                   fontSize: '0.72rem',
                   fontWeight: 700
                 }}
               >
                 <Film size={12} />
-                Reel
+                {t.reelLabel}
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Card Body */}
+      {/* Unified Card Body */}
       <div
         style={{
           padding: '16px 18px 18px',
@@ -200,15 +226,20 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
           flex: 1
         }}
       >
+        {/* Bilingual Title Block (Kannada + English on every card) */}
         <div
           style={{
             fontSize: '0.76rem',
             fontWeight: 600,
             color: 'var(--brand-violet-600)',
-            marginBottom: 4
+            marginBottom: 4,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis'
           }}
+          title={secondaryTitle}
         >
-          {event.localTag}
+          {secondaryTitle}
         </div>
 
         <h3
@@ -216,31 +247,34 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
           onClick={() => onSelect(event)}
           style={{
             margin: '0 0 8px',
-            fontSize: '1.14rem',
+            fontSize: '1.12rem',
             fontWeight: 700,
             lineHeight: 1.25,
+            minHeight: '2.5em',
             cursor: 'pointer',
-            color: 'var(--text-primary)'
-          }}
-        >
-          {event.title}
-        </h3>
-
-        <p
-          style={{
-            margin: '0 0 14px',
-            fontSize: '0.86rem',
-            color: 'var(--text-secondary)',
+            color: 'var(--text-primary)',
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden'
           }}
         >
-          {event.summary}
+          {primaryTitle}
+        </h3>
+
+        {/* 2-line Clamped Description */}
+        <p
+          className="line-clamp-2"
+          style={{
+            margin: '0 0 14px',
+            fontSize: '0.86rem',
+            color: 'var(--text-secondary)'
+          }}
+        >
+          {displaySummary}
         </p>
 
-        {/* Key Facts */}
+        {/* Consistent Date / Time / Venue Metadata Block */}
         <div
           style={{
             display: 'grid',
@@ -254,25 +288,33 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-            <Calendar size={14} color="var(--brand-violet-600)" />
+            <Calendar size={14} color="var(--brand-violet-600)" style={{ flexShrink: 0 }} />
             <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{event.dateLabel}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-            <Clock size={14} color="var(--brand-violet-600)" />
+            <Clock size={14} color="var(--brand-violet-600)" style={{ flexShrink: 0 }} />
             <span className="font-mono" style={{ fontSize: '0.78rem' }}>
               {event.timings}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7 }}>
             <MapPin size={14} color="var(--accent-magenta)" style={{ flexShrink: 0, marginTop: 2 }} />
-            <span>
+            <span
+              style={{
+                display: '-webkit-box',
+                WebkitLineClamp: 1,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden'
+              }}
+              title={`${event.venueName} · ${event.neighborhood}`}
+            >
               <strong style={{ color: 'var(--text-primary)' }}>{event.venueName}</strong> ·{' '}
               {event.neighborhood}
             </span>
           </div>
         </div>
 
-        {/* Footer */}
+        {/* Consistent Bottom Footer Bar */}
         <div
           style={{
             marginTop: 'auto',
@@ -295,11 +337,12 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
               fontWeight: 700,
               background: crowdStyle.bg,
               color: crowdStyle.color,
-              border: `1px solid ${crowdStyle.border}`
+              border: `1px solid ${crowdStyle.border}`,
+              whiteSpace: 'nowrap'
             }}
           >
             <Users size={12} />
-            {event.crowdLevel}
+            {t.crowdLevels[event.crowdLevel] || event.crowdLevel}
           </span>
 
           <button
@@ -315,10 +358,11 @@ export function EventCard({ event, isBookmarked, onToggleBookmark, onSelect, onP
               background: 'var(--bg-card)',
               color: 'var(--text-primary)',
               fontWeight: 700,
-              fontSize: '0.8rem'
+              fontSize: '0.8rem',
+              whiteSpace: 'nowrap'
             }}
           >
-            Timings &amp; Map
+            {t.timingsMapBtn}
             <ArrowUpRight size={14} />
           </button>
         </div>

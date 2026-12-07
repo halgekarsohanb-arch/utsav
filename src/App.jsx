@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarX2, Sparkles } from 'lucide-react';
 import { INITIAL_EVENTS } from './data/belagaviEvents';
+import { TRANSLATIONS } from './i18n/translations';
 import { fetchBelagaviEvents, isSupabaseConfigured } from './lib/supabase';
+import { computeDynamicEventStatus } from './utils/calendar';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { FilterBar } from './components/FilterBar';
@@ -19,11 +21,12 @@ import { Footer } from './components/Footer';
 const STORAGE_KEYS = {
   BOOKMARKS: 'utsav_belagavi_bookmarks_v1',
   NOTES: 'utsav_belagavi_notes_v1',
-  THEME: 'utsav_belagavi_night_theme_v1'
+  THEME: 'utsav_belagavi_night_theme_v1',
+  LANG: 'utsav_belagavi_lang_v1'
 };
 
 export default function App() {
-  const [events, setEvents] = useState(INITIAL_EVENTS);
+  const [rawEvents, setRawEvents] = useState(INITIAL_EVENTS);
   const [isLoadingEvents, setIsLoadingEvents] = useState(isSupabaseConfigured);
 
   const [bookmarkedIds, setBookmarkedIds] = useState(() => {
@@ -54,6 +57,16 @@ export default function App() {
     }
   });
 
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.LANG) === 'kn' ? 'kn' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+
   const [activeSection, setActiveSection] = useState('explore');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -76,11 +89,11 @@ export default function App() {
     fetchBelagaviEvents()
       .then((dbEvents) => {
         if (!cancelled && Array.isArray(dbEvents) && dbEvents.length > 0) {
-          setEvents(dbEvents);
+          setRawEvents(dbEvents);
         }
       })
       .catch(() => {
-        // Keep seeded fallback if network is unreachable
+        // Keep fallback dataset if offline
       })
       .finally(() => {
         if (!cancelled) setIsLoadingEvents(false);
@@ -91,16 +104,25 @@ export default function App() {
     };
   }, []);
 
-  const featuredEvents = useMemo(
-    () => events.filter((ev) => ev.featured).slice(0, 4),
-    [events]
-  );
+  // Compute dynamic status relative to the user's current local date/time
+  const events = useMemo(() => {
+    const now = new Date();
+    return rawEvents.map((ev) => ({
+      ...ev,
+      dynamicStatus: computeDynamicEventStatus(ev, now)
+    }));
+  }, [rawEvents]);
+
+  const featuredEvents = useMemo(() => {
+    const featured = events.filter((ev) => ev.featured);
+    return (featured.length > 0 ? featured : events).slice(0, 4);
+  }, [events]);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(bookmarkedIds));
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [bookmarkedIds]);
 
@@ -121,16 +143,26 @@ export default function App() {
     }
   }, [isNightTheme]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.LANG, lang);
+    } catch {
+      // ignore
+    }
+  }, [lang]);
+
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return events.filter((ev) => {
       const matchesCategory = selectedCategory === 'all' || ev.category === selectedCategory;
       const matchesNeighborhood =
         selectedNeighborhood === 'All Areas' || ev.neighborhood === selectedNeighborhood;
-      const matchesStatus = selectedStatus === 'all' || ev.status === selectedStatus;
+      const matchesStatus =
+        selectedStatus === 'all' || ev.dynamicStatus === selectedStatus;
       const matchesQuery =
         !q ||
         ev.title.toLowerCase().includes(q) ||
+        (ev.titleKn || '').toLowerCase().includes(q) ||
         ev.venueName.toLowerCase().includes(q) ||
         ev.neighborhood.toLowerCase().includes(q) ||
         ev.localTag.toLowerCase().includes(q) ||
@@ -187,21 +219,26 @@ export default function App() {
         onOpenPlanner={() => setIsPlannerOpen(true)}
         onOpenSubmit={() => setIsSubmitOpen(true)}
         isNightTheme={isNightTheme}
-        onToggleTheme={() => setIsNightTheme((t) => !t)}
+        onToggleTheme={() => setIsNightTheme((prev) => !prev)}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'kn' : 'en'))}
+        t={t}
       />
 
       <main>
         <HeroSection
-          featuredEvents={featuredEvents.length > 0 ? featuredEvents : events.slice(0, 3)}
+          featuredEvents={featuredEvents}
           totalEvents={events.length}
           bookmarkedIds={bookmarkedIds}
           onToggleBookmark={handleToggleBookmark}
           onSelectEvent={setSelectedEvent}
           onNavigate={handleNavigate}
+          lang={lang}
+          t={t}
         />
 
         {/* Discovery Directory */}
-        <section id="discover-events" style={{ paddingBlock: '44px 52px' }}>
+        <section id="discover-events" style={{ paddingBlock: '44px 52px', background: 'var(--bg-page)' }}>
           <div className="container">
             <div
               style={{
@@ -228,11 +265,11 @@ export default function App() {
                   }}
                 >
                   <Sparkles size={14} />
-                  Centralized Belagavi Directory
+                  {t.discoverEyebrow}
                   {isLoadingEvents ? ' · Syncing...' : ''}
                 </span>
                 <h2 className="font-display" style={{ margin: 0, fontSize: 'clamp(1.5rem, 2.8vw, 2.1rem)' }}>
-                  Festivals, College Fests &amp; Cultural Listings
+                  {t.discoverTitle}
                 </h2>
               </div>
             </div>
@@ -248,6 +285,7 @@ export default function App() {
               onStatusChange={setSelectedStatus}
               resultCount={filteredEvents.length}
               onResetFilters={handleResetFilters}
+              t={t}
             />
 
             {filteredEvents.length === 0 ? (
@@ -265,7 +303,7 @@ export default function App() {
                   No matching Belagavi events found
                 </h3>
                 <p style={{ margin: '0 0 16px', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                  Try clearing your search or selecting “All Areas” to explore more local listings.
+                  Try clearing your search or selecting “{t.allAreas}” to explore more listings.
                 </p>
                 <button
                   type="button"
@@ -292,6 +330,8 @@ export default function App() {
                     onToggleBookmark={handleToggleBookmark}
                     onSelect={setSelectedEvent}
                     onPlayVideo={setVideoEvent}
+                    lang={lang}
+                    t={t}
                   />
                 ))}
               </div>
@@ -299,19 +339,28 @@ export default function App() {
           </div>
         </section>
 
-        <CrowdMapExplorer events={events} onSelectEvent={setSelectedEvent} />
+        <CrowdMapExplorer
+          events={events}
+          onSelectEvent={setSelectedEvent}
+          isNightTheme={isNightTheme}
+          t={t}
+        />
 
         <ScheduleTimeline
           events={events}
           bookmarkedIds={bookmarkedIds}
           onToggleBookmark={handleToggleBookmark}
           onSelectEvent={setSelectedEvent}
+          lang={lang}
+          t={t}
         />
 
         <MediaGallerySection
           events={events}
           onPlayVideo={setVideoEvent}
           onSelectEvent={setSelectedEvent}
+          lang={lang}
+          t={t}
         />
 
         <InquirySection events={events} preselectedEventSlug={inquiryEventSlug} />
@@ -327,6 +376,7 @@ export default function App() {
         onNavigate={handleNavigate}
         savedCount={bookmarkedIds.length}
         onOpenPlanner={() => setIsPlannerOpen(true)}
+        t={t}
       />
 
       <EventDetailModal
@@ -339,6 +389,8 @@ export default function App() {
           setVideoEvent(ev);
         }}
         onInquireAboutEvent={handleInquireAboutEvent}
+        lang={lang}
+        t={t}
       />
 
       <VideoReelModal event={videoEvent} onClose={() => setVideoEvent(null)} />
@@ -352,15 +404,13 @@ export default function App() {
         onRemoveBookmark={handleToggleBookmark}
         onClearAll={() => setBookmarkedIds([])}
         onSelectEvent={setSelectedEvent}
+        lang={lang}
+        t={t}
       />
 
       <SubmitEventModal
         isOpen={isSubmitOpen}
         onClose={() => setIsSubmitOpen(false)}
-        onAddEvent={(newEvent) => {
-          setEvents((prev) => [newEvent, ...prev]);
-          setBookmarkedIds((prev) => [newEvent.id, ...prev]);
-        }}
       />
     </div>
   );

@@ -19,6 +19,7 @@ import {
   getCrowdBadgeStyle,
   getGoogleMapsUrl
 } from '../utils/calendar';
+import { getCategoryFallbackImage } from '../data/belagaviEvents';
 
 export function EventDetailModal({
   event,
@@ -26,7 +27,9 @@ export function EventDetailModal({
   onToggleBookmark,
   onClose,
   onPlayVideo,
-  onInquireAboutEvent
+  onInquireAboutEvent,
+  lang,
+  t
 }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [copiedShare, setCopiedShare] = useState(false);
@@ -34,6 +37,10 @@ export function EventDetailModal({
   if (!event) return null;
 
   const crowdStyle = getCrowdBadgeStyle(event.crowdLevel);
+  const fallbackImg = getCategoryFallbackImage(event.category);
+  const dynamicStatus = event.dynamicStatus || event.status;
+  const displayTitle = lang === 'kn' ? event.titleKn || event.title : event.title;
+  const displaySummary = lang === 'kn' ? event.summaryKn || event.summary : event.summary;
 
   const handleShare = async () => {
     const shareText = `${event.title} — ${event.dateLabel} (${event.timings}) at ${event.venueName}, ${event.neighborhood}, Belagavi`;
@@ -89,8 +96,11 @@ export function EventDetailModal({
         {/* Top Banner Image */}
         <div style={{ position: 'relative', aspectRatio: '16 / 8', minHeight: 210, overflow: 'hidden' }}>
           <img
-            src={event.coverImage}
-            alt={event.title}
+            src={event.coverImage || fallbackImg}
+            alt={displayTitle}
+            onError={(e) => {
+              e.currentTarget.src = fallbackImg;
+            }}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
           <div
@@ -134,7 +144,7 @@ export function EventDetailModal({
                   fontWeight: 700
                 }}
               >
-                {event.category}
+                {t?.categories?.[event.category] || event.category}
               </span>
               <span
                 style={{
@@ -147,11 +157,11 @@ export function EventDetailModal({
                   fontWeight: 700
                 }}
               >
-                {event.status}
+                {t?.statuses?.[dynamicStatus] || dynamicStatus}
               </span>
             </div>
             <h2 className="font-display" style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.8vw, 1.85rem)' }}>
-              {event.title}
+              {displayTitle}
             </h2>
             <div style={{ fontSize: '0.84rem', color: 'rgba(255,255,255,0.82)', marginTop: 2 }}>
               {event.localTag} · Organized by {event.organizer}
@@ -287,7 +297,7 @@ export function EventDetailModal({
           {activeTab === 'overview' && (
             <div style={{ display: 'grid', gap: 18 }}>
               <p style={{ margin: 0, fontSize: '0.96rem', color: 'var(--text-secondary)' }}>
-                {event.summary}
+                {displaySummary}
               </p>
 
               <div

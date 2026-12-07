@@ -1,39 +1,46 @@
 :root {
   /* Reference-inspired Royal Violet / Cyan / Magenta Palette */
-  --brand-violet-950: #1b0c38;
-  --brand-violet-900: #2a1454;
+  --brand-violet-950: #160930;
+  --brand-violet-900: #25114b;
   --brand-violet-800: #3a1f6d;
   --brand-violet-700: #4c2b8e;
   --brand-violet-600: #633eb2;
-  --brand-violet-100: #efeafc;
-  --brand-violet-50: #f7f4fe;
+  --brand-violet-100: #ede6fc;
+  --brand-violet-50: #f6f2fe;
 
   --accent-cyan: #1ce8d0;
   --accent-cyan-deep: #0b6b61;
-  --accent-cyan-soft: #e0fbf7;
+  --accent-cyan-soft: #dffaf6;
 
   --accent-magenta: #e845a6;
   --accent-magenta-deep: #9e1c6b;
-  --accent-magenta-soft: #fdebf6;
+  --accent-magenta-soft: #fde9f5;
 
   --accent-amber: #f59e0b;
   --accent-amber-soft: #fef3c7;
 
-  /* Light Editorial Surfaces */
-  --bg-page: #f8f7fc;
+  /* Daylight Cohesive Editorial Surfaces (no harsh stark blocks) */
+  --bg-page: #f5f2fb;
+  --bg-band-alt: #ece6f8;
   --bg-card: #ffffff;
-  --bg-subtle: #f1eef9;
-  --border-subtle: #e5dff4;
-  --border-strong: #cfc4ea;
+  --bg-subtle: #f1ecfb;
+  --bg-media-band: linear-gradient(180deg, #ede7fa 0%, #e4dbf6 100%);
+  --bg-media-card: #ffffff;
+  --media-text: #18102d;
+  --media-muted: #4e4568;
+  --border-subtle: #dfd7f3;
+  --border-strong: #c7bae8;
 
   --text-primary: #18102d;
   --text-secondary: #4e4568;
   --text-muted: #766d91;
 
-  --shadow-sm: 0 2px 8px rgba(34, 16, 72, 0.05);
-  --shadow-md: 0 10px 28px rgba(34, 16, 72, 0.08);
+  --header-bg: rgba(37, 17, 75, 0.94);
+  --footer-bg: #221046;
+
+  --shadow-sm: 0 2px 10px rgba(34, 16, 72, 0.05);
+  --shadow-md: 0 10px 28px rgba(34, 16, 72, 0.09);
   --shadow-lg: 0 20px 48px rgba(27, 12, 56, 0.14);
-  --shadow-glow: 0 12px 32px rgba(28, 232, 208, 0.22);
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -46,20 +53,27 @@
 }
 
 .theme-night {
-  --bg-page: #120826;
-  --bg-card: #1d1038;
-  --bg-subtle: #271649;
-  --border-subtle: #352160;
-  --border-strong: #4d3286;
+  --bg-page: #110724;
+  --bg-band-alt: #180b32;
+  --bg-card: #1d103b;
+  --bg-subtle: #26164c;
+  --bg-media-band: linear-gradient(180deg, #1b0d38 0%, #14082b 100%);
+  --bg-media-card: #221244;
+  --media-text: #f6f3ff;
+  --media-muted: #c9bfe3;
+  --border-subtle: #33205d;
+  --border-strong: #4e3488;
   --text-primary: #f6f3ff;
   --text-secondary: #c9bfe3;
-  --text-muted: #988ab8;
-  --brand-violet-50: #241345;
-  --brand-violet-100: #311c5c;
-  --accent-cyan-soft: rgba(28, 232, 208, 0.14);
-  --accent-magenta-soft: rgba(232, 69, 166, 0.15);
+  --text-muted: #9a8cbb;
+  --brand-violet-50: #221242;
+  --brand-violet-100: #2f1a5a;
+  --accent-cyan-soft: rgba(28, 232, 208, 0.15);
+  --accent-magenta-soft: rgba(232, 69, 166, 0.16);
   --accent-amber-soft: rgba(245, 158, 11, 0.16);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --header-bg: rgba(17, 7, 36, 0.94);
+  --footer-bg: #0c041b;
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.6);
 }
@@ -104,7 +118,6 @@ button {
   cursor: pointer;
 }
 
-/* Custom Scrollbars for horizontal rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -116,8 +129,8 @@ button {
 /* Royal Violet Hero Canvas inspired by reference image */
 .hero-canvas {
   background:
-    radial-gradient(circle at 82% 24%, rgba(232, 69, 166, 0.22), transparent 36%),
-    radial-gradient(circle at 66% 62%, rgba(28, 232, 208, 0.18), transparent 40%),
+    radial-gradient(circle at 82% 24%, rgba(232, 69, 166, 0.24), transparent 38%),
+    radial-gradient(circle at 66% 62%, rgba(28, 232, 208, 0.2), transparent 42%),
     repeating-linear-gradient(
       -42deg,
       rgba(255, 255, 255, 0.022) 0px,
@@ -125,12 +138,16 @@ button {
       transparent 2px,
       transparent 16px
     ),
-    linear-gradient(135deg, #241049 0%, #3a1f6d 52%, #4a2885 100%);
+    linear-gradient(135deg, #210d44 0%, #3a1f6d 52%, #4a2885 100%);
   position: relative;
   overflow: hidden;
 }
 
-/* Container System */
+/* Harmonious soft transition under Hero in Daylight Mode */
+.hero-bridge {
+  position: relative;
+}
+
 .container {
   width: 100%;
   max-width: 1280px;
@@ -150,9 +167,8 @@ button {
   }
 }
 
-/* Glass & Card Primitives */
 .glass-dark {
-  background: rgba(25, 11, 52, 0.68);
+  background: rgba(25, 11, 52, 0.72);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -172,7 +188,15 @@ button {
   border-color: var(--brand-violet-600);
 }
 
-/* Starburst animations */
+/* Consistent 2-line clamp across browsers */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.75em;
+}
+
 @keyframes pulse-burst {
   0%, 100% {
     transform: scale(1) rotate(0deg);
@@ -212,12 +236,11 @@ button {
   display: inline-block;
 }
 
-/* Layout Grids & Responsive Helpers */
 .main-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(36, 16, 73, 0.94);
+  background: var(--header-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -228,11 +251,11 @@ button {
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .nav-links-desktop {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
   }
 }
 
@@ -250,7 +273,7 @@ button {
   box-shadow: 0 -8px 24px rgba(20, 8, 45, 0.12);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .mobile-bottom-nav {
     display: none;
   }
@@ -260,7 +283,7 @@ button {
   padding-bottom: 84px;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .page-bottom-spacer {
     padding-bottom: 0;
   }
@@ -311,7 +334,24 @@ button {
   }
 }
 
-/* Focus outlines for accessibility */
+/* Leaflet custom popup styling */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+.utsav-leaflet-popup .leaflet-popup-content-wrapper {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+.utsav-leaflet-popup .leaflet-popup-tip {
+  background: var(--bg-card);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;

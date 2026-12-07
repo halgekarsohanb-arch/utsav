@@ -6,7 +6,7 @@ export function Footer({ onNavigate, onOpenSubmit }) {
   return (
     <footer
       style={{
-        background: '#1B0C38',
+        background: 'var(--footer-bg)',
         color: '#FFFFFF',
         paddingBlock: '44px 36px',
         borderTop: '1px solid rgba(255,255,255,0.12)'

@@ -12,7 +12,8 @@ export function FilterBar({
   selectedStatus,
   onStatusChange,
   resultCount,
-  onResetFilters
+  onResetFilters,
+  t
 }) {
   const hasFilters =
     searchQuery.trim() !== '' ||
@@ -31,7 +32,6 @@ export function FilterBar({
         marginBottom: 24
       }}
     >
-      {/* Top Row: Search + Neighborhood + Status */}
       <div
         style={{
           display: 'grid',
@@ -40,7 +40,7 @@ export function FilterBar({
           marginBottom: 14
         }}
       >
-        <div style={{ position: 'relative', gridColumn: 'span 1' }}>
+        <div style={{ position: 'relative' }}>
           <Search
             size={17}
             style={{
@@ -55,7 +55,7 @@ export function FilterBar({
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search Ganeshotsav, GIT, Tilakwadi, Kunda..."
+            placeholder={t.searchPlaceholder}
             aria-label="Search Belagavi events, venues, or neighborhoods"
             style={{
               width: '100%',
@@ -99,7 +99,7 @@ export function FilterBar({
           >
             {NEIGHBORHOODS.map((area) => (
               <option key={area} value={area}>
-                {area}
+                {area === 'All Areas' ? t.allAreas : area}
               </option>
             ))}
           </select>
@@ -133,10 +133,11 @@ export function FilterBar({
                 fontFamily: 'inherit'
               }}
             >
-              <option value="all">Any Timing</option>
-              <option value="Live Now">Live Now</option>
-              <option value="This Weekend">This Weekend</option>
-              <option value="Upcoming">Upcoming</option>
+              <option value="all">{t.anyTiming}</option>
+              <option value="Live Now">{t.statuses['Live Now']}</option>
+              <option value="This Weekend">{t.statuses['This Weekend']}</option>
+              <option value="Upcoming">{t.statuses.Upcoming}</option>
+              <option value="Completed">{t.statuses.Completed}</option>
             </select>
           </div>
 
@@ -159,13 +160,12 @@ export function FilterBar({
               }}
             >
               <X size={14} />
-              Clear
+              {t.clearFilters}
             </button>
           )}
         </div>
       </div>
 
-      {/* Category Pill Rail */}
       <div
         style={{
           display: 'flex',
@@ -206,15 +206,15 @@ export function FilterBar({
                   transition: 'all 0.16s ease'
                 }}
               >
-                {cat.label}
+                {t.categories[cat.id] || cat.label}
               </button>
             );
           })}
         </div>
 
         <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-          Showing <strong style={{ color: 'var(--text-primary)' }}>{resultCount}</strong>{' '}
-          {resultCount === 1 ? 'listing' : 'listings'}
+          {t.showing} <strong style={{ color: 'var(--text-primary)' }}>{resultCount}</strong>{' '}
+          {resultCount === 1 ? t.listingSingular : t.listingPlural}
         </span>
       </div>
     </div>

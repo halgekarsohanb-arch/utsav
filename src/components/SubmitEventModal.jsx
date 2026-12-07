@@ -1,76 +1,103 @@
 import React, { useState } from 'react';
-import { CheckCircle2, PlusCircle, X } from 'lucide-react';
+import { CheckCircle2, ImagePlus, PlusCircle, ShieldCheck, X } from 'lucide-react';
 import { CATEGORIES, NEIGHBORHOODS } from '../data/belagaviEvents';
-import { submitCommunityEvent } from '../lib/supabase';
+import { submitPendingEvent } from '../lib/supabase';
 
-export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
+export function SubmitEventModal({ isOpen, onClose }) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Public Festivals');
   const [neighborhood, setNeighborhood] = useState('Tilakwadi');
   const [venueName, setVenueName] = useState('');
   const [exactCrowdLocation, setExactCrowdLocation] = useState('');
-  const [dateLabel, setDateLabel] = useState('Dec 22, 2026');
-  const [startDateISO, setStartDateISO] = useState('2026-12-22');
-  const [timings, setTimings] = useState('5:30 PM – 9:30 PM');
+  const [startDate, setStartDate] = useState('2026-12-12');
+  const [endDate, setEndDate] = useState('2026-12-12');
+  const [startTime, setStartTime] = useState('17:30');
+  const [endTime, setEndTime] = useState('21:30');
+  const [crowdLevel, setCrowdLevel] = useState('Moderate');
+  const [expectedAttendance, setExpectedAttendance] = useState('1,500+ attendees');
   const [organizer, setOrganizer] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
-  const [entryFee, setEntryFee] = useState('Free Public Entry');
-  const [crowdLevel, setCrowdLevel] = useState('Moderate');
   const [summary, setSummary] = useState('');
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [successTitle, setSuccessTitle] = useState('');
+  const [submittedRecord, setSubmittedRecord] = useState(null);
 
   if (!isOpen) return null;
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg('Please choose an image smaller than 5 MB (JPEG, PNG, or WebP).');
+      return;
+    }
+    setErrorMsg('');
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const resetForm = () => {
+    setTitle('');
+    setVenueName('');
+    setExactCrowdLocation('');
+    setOrganizer('');
+    setContactEmail('');
+    setContactPhone('');
+    setSummary('');
+    setImageFile(null);
+    setImagePreview('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
 
-    if (title.trim().length < 3 || venueName.trim().length < 2) {
-      setErrorMsg('Please enter an event title (at least 3 characters) and venue name.');
+    if (
+      title.trim().length < 3 ||
+      venueName.trim().length < 2 ||
+      organizer.trim().length < 2 ||
+      contactEmail.trim().length < 5
+    ) {
+      setErrorMsg('Please complete Event Title, Venue Name, Organizer Name, and Contact Email.');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const createdEvent = await submitCommunityEvent({
+      const result = await submitPendingEvent({
         title,
         category,
         neighborhood,
         venueName,
         exactCrowdLocation,
-        dateLabel,
-        startDateISO,
-        timings,
+        startDate,
+        endDate,
+        startTime,
+        endTime,
+        crowdLevel,
+        expectedAttendance,
         organizer,
         contactEmail,
         contactPhone,
-        entryFee,
-        crowdLevel,
+        imageFile,
         summary
       });
 
-      onAddEvent(createdEvent);
-      setSuccessTitle(createdEvent.title);
-      setTitle('');
-      setVenueName('');
-      setExactCrowdLocation('');
-      setOrganizer('');
-      setContactEmail('');
-      setContactPhone('');
-      setSummary('');
+      setSubmittedRecord(result);
+      resetForm();
     } catch (err) {
-      setErrorMsg(err?.message || 'Failed to publish event to Supabase. Please try again.');
+      setErrorMsg(err?.message || 'Unable to submit event for approval. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
-    setSuccessTitle('');
+    setSubmittedRecord(null);
     setErrorMsg('');
     onClose();
   };
@@ -79,7 +106,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Post a Belagavi community event"
+      aria-label="Submit a Belagavi event for admin approval"
       onClick={handleClose}
       style={{
         position: 'fixed',
@@ -97,7 +124,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
-          maxWidth: 590,
+          maxWidth: 610,
           maxHeight: '90vh',
           overflowY: 'auto',
           borderRadius: 22,
@@ -121,10 +148,10 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
             <PlusCircle size={20} color="#1CE8D0" />
             <div>
               <h2 className="font-display" style={{ margin: 0, fontSize: '1.2rem' }}>
-                Publish a Belagavi Event
+                Post Event for Verification
               </h2>
               <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.78)' }}>
-                Saved directly to our Supabase community database
+                Saved to Supabase pending queue for community admin approval
               </div>
             </div>
           </div>
@@ -149,19 +176,22 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
           </button>
         </div>
 
-        {successTitle ? (
+        {submittedRecord ? (
           <div style={{ padding: '32px 24px', textAlign: 'center', display: 'grid', gap: 12 }}>
             <CheckCircle2 size={44} color="#10b981" style={{ marginInline: 'auto' }} />
             <h3 className="font-display" style={{ margin: 0, fontSize: '1.3rem' }}>
-              Event Published to Belagavi Hub!
+              Submitted for Admin Approval!
             </h3>
             <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-              <strong>{successTitle}</strong> is now saved in Supabase and live in the directory.
+              <strong>{submittedRecord.title}</strong> ({submittedRecord.timings}) has been saved in
+              Supabase (<code>pending_events</code>) with status{' '}
+              <strong style={{ color: 'var(--accent-magenta)' }}>pending</strong>. Once verified by
+              our Belagavi moderators, it will appear in the live directory.
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 10, paddingTop: 6 }}>
               <button
                 type="button"
-                onClick={() => setSuccessTitle('')}
+                onClick={() => setSubmittedRecord(null)}
                 style={{
                   padding: '9px 16px',
                   borderRadius: '9999px',
@@ -171,7 +201,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
                   fontWeight: 600
                 }}
               >
-                Post Another
+                Submit Another
               </button>
               <button
                 type="button"
@@ -205,7 +235,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
               <div>
-                <label style={labelStyle}>Category</label>
+                <label style={labelStyle}>Category *</label>
                 <select value={category} onChange={(e) => setCategory(e.target.value)} style={inputStyle}>
                   {CATEGORIES.filter((c) => c.id !== 'all').map((c) => (
                     <option key={c.id} value={c.id}>
@@ -216,7 +246,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
               </div>
 
               <div>
-                <label style={labelStyle}>Belagavi Neighborhood</label>
+                <label style={labelStyle}>Belagavi Area / Neighborhood *</label>
                 <select
                   value={neighborhood}
                   onChange={(e) => setNeighborhood(e.target.value)}
@@ -245,8 +275,88 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
               </div>
 
               <div>
-                <label style={labelStyle}>Organizer / Mandal</label>
+                <label style={labelStyle}>Exact Crowd Landmark</label>
                 <input
+                  type="text"
+                  value={exactCrowdLocation}
+                  onChange={(e) => setExactCrowdLocation(e.target.value)}
+                  placeholder="e.g., Opposite RPD Cross East Gate"
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 10 }}>
+              <div>
+                <label style={labelStyle}>Start Date *</label>
+                <input
+                  required
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>End Date *</label>
+                <input
+                  required
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Start Time *</label>
+                <input
+                  required
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>End Time *</label>
+                <input
+                  required
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              <div>
+                <label style={labelStyle}>Crowd Surge Level</label>
+                <select value={crowdLevel} onChange={(e) => setCrowdLevel(e.target.value)} style={inputStyle}>
+                  <option value="Low Crowd">Low Crowd</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="High Crowd">High Crowd</option>
+                  <option value="Peak Surge">Peak Surge</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={labelStyle}>Estimated Attendance</label>
+                <input
+                  type="text"
+                  value={expectedAttendance}
+                  onChange={(e) => setExpectedAttendance(e.target.value)}
+                  placeholder="e.g., 2,000+ visitors"
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
+              <div>
+                <label style={labelStyle}>Organizer / Mandal *</label>
+                <input
+                  required
                   type="text"
                   value={organizer}
                   onChange={(e) => setOrganizer(e.target.value)}
@@ -254,66 +364,11 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
                   style={inputStyle}
                 />
               </div>
-            </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
               <div>
-                <label style={labelStyle}>Event Start Date</label>
+                <label style={labelStyle}>Organizer Email *</label>
                 <input
-                  type="date"
-                  value={startDateISO}
-                  onChange={(e) => setStartDateISO(e.target.value)}
-                  style={inputStyle}
-                />
-              </div>
-
-              <div>
-                <label style={labelStyle}>Display Date Label</label>
-                <input
-                  type="text"
-                  value={dateLabel}
-                  onChange={(e) => setDateLabel(e.target.value)}
-                  style={inputStyle}
-                />
-              </div>
-
-              <div>
-                <label style={labelStyle}>Timings</label>
-                <input
-                  type="text"
-                  value={timings}
-                  onChange={(e) => setTimings(e.target.value)}
-                  style={inputStyle}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-              <div>
-                <label style={labelStyle}>Entry Fee / Pass Info</label>
-                <input
-                  type="text"
-                  value={entryFee}
-                  onChange={(e) => setEntryFee(e.target.value)}
-                  style={inputStyle}
-                />
-              </div>
-
-              <div>
-                <label style={labelStyle}>Expected Crowd Level</label>
-                <select value={crowdLevel} onChange={(e) => setCrowdLevel(e.target.value)} style={inputStyle}>
-                  <option value="Smooth">Smooth</option>
-                  <option value="Moderate">Moderate</option>
-                  <option value="High Crowd">High Crowd</option>
-                  <option value="Peak Surge">Peak Surge</option>
-                </select>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-              <div>
-                <label style={labelStyle}>Organizer Email (Optional)</label>
-                <input
+                  required
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
@@ -323,7 +378,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
               </div>
 
               <div>
-                <label style={labelStyle}>Coordinator Phone (Optional)</label>
+                <label style={labelStyle}>Contact Phone</label>
                 <input
                   type="tel"
                   value={contactPhone}
@@ -334,15 +389,42 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
               </div>
             </div>
 
+            {/* Image Upload to Supabase Storage */}
             <div>
-              <label style={labelStyle}>Exact Crowd Landmark / Crossroad</label>
-              <input
-                type="text"
-                value={exactCrowdLocation}
-                onChange={(e) => setExactCrowdLocation(e.target.value)}
-                placeholder="e.g., Main stage opposite RPD Cross gate, entry via 1st Gate"
-                style={inputStyle}
-              />
+              <label style={labelStyle}>Event Poster / Venue Photo (Uploads to Supabase Storage)</label>
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '10px 14px',
+                  borderRadius: 12,
+                  border: '1.5px dashed var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  cursor: 'pointer'
+                }}
+              >
+                <ImagePlus size={20} color="var(--brand-violet-600)" />
+                <div style={{ flex: 1, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  {imageFile ? imageFile.name : 'Choose JPEG, PNG, or WebP photo (max 5 MB)'}
+                </div>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileChange}
+                  style={{ display: 'none' }}
+                />
+              </label>
+
+              {imagePreview && (
+                <div style={{ marginTop: 8, borderRadius: 12, overflow: 'hidden', maxHeight: 140 }}>
+                  <img
+                    src={imagePreview}
+                    alt="Selected event preview"
+                    style={{ width: '100%', height: 140, objectFit: 'cover' }}
+                  />
+                </div>
+              )}
             </div>
 
             <div>
@@ -354,6 +436,21 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
                 placeholder="Share cultural highlights, procession stops, or stage details..."
                 style={{ ...inputStyle, resize: 'vertical' }}
               />
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 7,
+                fontSize: '0.77rem',
+                color: 'var(--text-muted)'
+              }}
+            >
+              <ShieldCheck size={15} color="var(--accent-cyan-deep)" />
+              <span>
+                All submissions enter a verified <code>pending</code> queue before public listing.
+              </span>
             </div>
 
             {errorMsg && (
@@ -400,7 +497,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
                   opacity: isSubmitting ? 0.7 : 1
                 }}
               >
-                {isSubmitting ? 'Publishing...' : 'Publish Listing'}
+                {isSubmitting ? 'Uploading & Saving...' : 'Submit for Approval'}
               </button>
             </div>
           </form>
@@ -412,7 +509,7 @@ export function SubmitEventModal({ isOpen, onClose, onAddEvent }) {
 
 const labelStyle = {
   display: 'block',
-  fontSize: '0.79rem',
+  fontSize: '0.78rem',
   fontWeight: 700,
   marginBottom: 4
 };
