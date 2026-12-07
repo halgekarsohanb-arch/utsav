@@ -197,19 +197,241 @@ button {
   min-height: 2.75em;
 }
 
-@keyframes pulse-burst {
-  0%, 100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 0.92;
+@keyframes firework-shell {
+  0% {
+    transform: scale(0.14) rotate(-8deg);
+    opacity: 0;
   }
-  50% {
-    transform: scale(1.06) rotate(4deg);
+  7% {
+    transform: scale(0.46) rotate(-4deg);
     opacity: 1;
+  }
+  36% {
+    transform: scale(1.04) rotate(2deg);
+    opacity: 1;
+  }
+  68% {
+    transform: scale(1.18) translateY(6px) rotate(6deg);
+    opacity: 0.72;
+  }
+  86% {
+    transform: scale(1.26) translateY(14px) rotate(8deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.14) rotate(-8deg);
+    opacity: 0;
   }
 }
 
-.animate-burst {
-  animation: pulse-burst 7s ease-in-out infinite;
+@keyframes firework-core {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  6% {
+    transform: scale(1.45);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(0.5);
+    opacity: 0.45;
+  }
+  32%,
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes firework-ray {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  7% {
+    stroke-dashoffset: 82;
+    opacity: 1;
+  }
+  40% {
+    stroke-dashoffset: 0;
+    opacity: 0.98;
+  }
+  74% {
+    stroke-dashoffset: -70;
+    opacity: 0.7;
+  }
+  88%,
+  100% {
+    stroke-dashoffset: -105;
+    opacity: 0;
+  }
+}
+
+@keyframes firework-spark {
+  0%,
+  22% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  34% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+  48% {
+    transform: scale(0.75);
+    opacity: 0.45;
+  }
+  60% {
+    transform: scale(1.25) translateY(2px);
+    opacity: 0.95;
+  }
+  74% {
+    transform: scale(0.65) translateY(5px);
+    opacity: 0.35;
+  }
+  86%,
+  100% {
+    transform: scale(0.1) translateY(9px);
+    opacity: 0;
+  }
+}
+
+@keyframes brand-burst-shell {
+  0% {
+    transform: scale(0.35) rotate(-6deg);
+  }
+  18% {
+    transform: scale(1.14) rotate(3deg);
+  }
+  45% {
+    transform: scale(1.02) rotate(5deg);
+  }
+  85%,
+  100% {
+    transform: scale(0.96) rotate(0deg);
+  }
+}
+
+@keyframes brand-burst-ray {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  12% {
+    stroke-dashoffset: 55;
+    opacity: 1;
+  }
+  36% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  68% {
+    stroke-dashoffset: -72;
+    opacity: 0.4;
+  }
+  84%,
+  100% {
+    stroke-dashoffset: -105;
+    opacity: 0;
+  }
+}
+
+@keyframes brand-burst-spark {
+  0%,
+  20% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  34% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+  56% {
+    transform: scale(0.8);
+    opacity: 0.55;
+  }
+  74%,
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+.firework-burst-shell {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: firework-shell var(--burst-duration, 3.8s) cubic-bezier(0.16, 1, 0.3, 1)
+    var(--burst-delay, 0s) infinite;
+}
+
+.firework-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: firework-core var(--burst-duration, 3.8s) ease-out var(--burst-delay, 0s) infinite;
+}
+
+.firework-ray {
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 100;
+  animation: firework-ray var(--burst-duration, 3.8s) cubic-bezier(0.18, 0.9, 0.28, 1)
+    calc(var(--burst-delay, 0s) + var(--ray-delay, 0s)) infinite;
+}
+
+.firework-tip-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: firework-spark var(--burst-duration, 3.8s) ease-out var(--burst-delay, 0s) infinite;
+}
+
+.brand-burst-shell {
+  transform-origin: center center;
+  will-change: transform;
+  transition: filter 0.2s ease;
+  animation: brand-burst-shell var(--brand-duration, 3.4s) cubic-bezier(0.16, 1, 0.3, 1)
+    var(--brand-delay, 0s) infinite;
+}
+
+.brand-mark:hover .brand-burst-shell {
+  filter: drop-shadow(0 0 8px rgba(28, 232, 208, 0.55));
+}
+
+.brand-burst-ray {
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 100;
+  animation: brand-burst-ray var(--brand-duration, 3.4s) cubic-bezier(0.18, 0.9, 0.28, 1)
+    calc(var(--brand-delay, 0s) + var(--ray-delay, 0s)) infinite;
+}
+
+.brand-burst-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-burst-spark var(--brand-duration, 3.4s) ease-out var(--brand-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firework-burst-shell,
+  .firework-core,
+  .firework-ray,
+  .firework-tip-spark,
+  .brand-burst-shell,
+  .brand-burst-ray,
+  .brand-burst-spark,
+  .live-dot {
+    animation: none !important;
+  }
+
+  .firework-ray,
+  .brand-burst-ray {
+    stroke-dashoffset: 0;
+    opacity: 0.75;
+  }
+
+  .firework-core,
+  .firework-tip-spark,
+  .brand-burst-spark {
+    opacity: 0.65;
+  }
 }
 
 @keyframes live-ping {

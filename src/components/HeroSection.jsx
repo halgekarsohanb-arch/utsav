@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
@@ -22,6 +22,7 @@ export function HeroSection({
   t
 }) {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const fireworkRef = useRef(null);
   const current = featuredEvents[spotlightIndex % featuredEvents.length] || featuredEvents[0];
   const isSaved = current ? bookmarkedIds.includes(current.id) : false;
 
@@ -31,16 +32,25 @@ export function HeroSection({
       : current.title
     : '';
 
+  const handleHeroBackgroundClick = (e) => {
+    if (e.target.closest('button, a, input, select, textarea, [role="button"]')) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    fireworkRef.current?.burstAt(e.clientX - rect.left, e.clientY - rect.top);
+  };
+
   return (
     <section
       id="top"
       className="hero-canvas"
+      onClick={handleHeroBackgroundClick}
       style={{
         paddingBlock: '36px 52px',
         color: '#FFFFFF'
       }}
     >
-      <HeroStarburstArt />
+      <HeroStarburstArt fireworkRef={fireworkRef} />
 
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         <div className="hero-bento">
