@@ -7,6 +7,7 @@ import {
   Clock,
   Film,
   MapPin,
+  Star,
   Users
 } from 'lucide-react';
 import { getCategoryFallbackImage } from '../data/belagaviEvents';
@@ -14,6 +15,7 @@ import { getCrowdBadgeStyle } from '../utils/calendar';
 
 export function EventCard({
   event,
+  reviewSummary,
   isBookmarked,
   onToggleBookmark,
   onSelect,
@@ -226,20 +228,62 @@ export function EventCard({
           flex: 1
         }}
       >
-        {/* Bilingual Title Block (Kannada + English on every card) */}
+        {/* Bilingual Title Block + Rating Pill */}
         <div
           style={{
-            fontSize: '0.76rem',
-            fontWeight: 600,
-            color: 'var(--brand-violet-600)',
-            marginBottom: 4,
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis'
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            marginBottom: 4
           }}
-          title={secondaryTitle}
         >
-          {secondaryTitle}
+          <div
+            style={{
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              color: 'var(--brand-violet-600)',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              minWidth: 0,
+              flex: 1
+            }}
+            title={secondaryTitle}
+          >
+            {secondaryTitle}
+          </div>
+
+          {reviewSummary && reviewSummary.count > 0 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect(event, 'reviews');
+              }}
+              aria-label={`View ${reviewSummary.count} reviews for ${primaryTitle}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                padding: '2px 8px',
+                borderRadius: '9999px',
+                border: '1px solid rgba(245, 158, 11, 0.4)',
+                background: 'var(--accent-amber-soft)',
+                color: 'var(--text-primary)',
+                fontSize: '0.73rem',
+                fontWeight: 700,
+                flexShrink: 0,
+                whiteSpace: 'nowrap'
+              }}
+            >
+              <Star size={11} fill="#F59E0B" color="#F59E0B" />
+              <span>{reviewSummary.average.toFixed(1)}</span>
+              <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
+                ({reviewSummary.count})
+              </span>
+            </button>
+          )}
         </div>
 
         <h3

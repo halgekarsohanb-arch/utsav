@@ -6,6 +6,7 @@ import {
   Clock,
   MapPin,
   Sparkles,
+  Star,
   Users
 } from 'lucide-react';
 import { HeroStarburstArt } from './BrandMark';
@@ -14,6 +15,7 @@ import { BELAGAVI_CROWD_ZONES, getCategoryFallbackImage } from '../data/belagavi
 export function HeroSection({
   featuredEvents,
   totalEvents,
+  reviewSummaries = {},
   bookmarkedIds,
   onToggleBookmark,
   onSelectEvent,
@@ -24,6 +26,7 @@ export function HeroSection({
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const fireworkRef = useRef(null);
   const current = featuredEvents[spotlightIndex % featuredEvents.length] || featuredEvents[0];
+  const currentSummary = current ? reviewSummaries[current.id] : null;
   const isSaved = current ? bookmarkedIds.includes(current.id) : false;
 
   const displayTitle = current
@@ -256,8 +259,44 @@ export function HeroSection({
                 </div>
 
                 <div style={{ position: 'absolute', bottom: 14, left: 16, right: 16 }}>
-                  <div style={{ fontSize: '0.76rem', color: '#1CE8D0', fontWeight: 700, marginBottom: 4 }}>
-                    {current.neighborhood} · {t.categories[current.category] || current.category}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      marginBottom: 4
+                    }}
+                  >
+                    <div style={{ fontSize: '0.76rem', color: '#1CE8D0', fontWeight: 700 }}>
+                      {current.neighborhood} · {t.categories[current.category] || current.category}
+                    </div>
+                    {currentSummary && currentSummary.count > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectEvent(current, 'reviews')}
+                        aria-label={`View ${currentSummary.count} reviews for ${displayTitle}`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          padding: '3px 9px',
+                          borderRadius: '9999px',
+                          border: '1px solid rgba(255, 209, 102, 0.45)',
+                          background: 'rgba(22, 9, 49, 0.82)',
+                          color: '#FFFFFF',
+                          fontSize: '0.73rem',
+                          fontWeight: 700,
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        <Star size={11} fill="#FFD166" color="#FFD166" />
+                        <span>{currentSummary.average.toFixed(1)}</span>
+                        <span style={{ color: 'rgba(255,255,255,0.72)', fontWeight: 600 }}>
+                          ({currentSummary.count})
+                        </span>
+                      </button>
+                    )}
                   </div>
                   <h2 className="font-display" style={{ margin: 0, fontSize: '1.24rem', lineHeight: 1.2 }}>
                     {displayTitle}

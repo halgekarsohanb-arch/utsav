@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bookmark,
   CalendarPlus,
@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Route,
   Share2,
+  Star,
   Users,
   X
 } from 'lucide-react';
@@ -20,9 +21,14 @@ import {
   getGoogleMapsUrl
 } from '../utils/calendar';
 import { getCategoryFallbackImage } from '../data/belagaviEvents';
+import { fetchEventReviews } from '../lib/supabase';
+import { EventReviewsTab } from './EventReviewsTab';
 
 export function EventDetailModal({
   event,
+  initialTab = 'overview',
+  reviewSummary,
+  onReviewSubmitted,
   isBookmarked,
   onToggleBookmark,
   onClose,
@@ -31,10 +37,46 @@ export function EventDetailModal({
   lang,
   t
 }) {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [reviews, setReviews] = useState([]);
+  const [isLoadingReviews, setIsLoadingReviews] = useState(false);
+
+  useEffect(() => {
+    setActiveTab(initialTab || 'overview');
+  }, [event?.id, initialTab]);
+
+  useEffect(() => {
+    if (!event?.id) {
+      setReviews([]);
+      return undefined;
+    }
+    let cancelled = false;
+    setIsLoadingReviews(true);
+    fetchEventReviews(event.id)
+      .then((list) => {
+        if (!cancelled) setReviews(list);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingReviews(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [event?.id]);
 
   if (!event) return null;
+
+  const totalReviewsCount = reviews.length || reviewSummary?.count || 0;
+
+  const handleReviewAdded = (newReview) => {
+    setReviews((prev) => {
+      const updated = [newReview, ...prev];
+      onReviewSubmitted?.(event.id, updated);
+      return updated;
+    });
+  };
 
   const crowdStyle = getCrowdBadgeStyle(event.crowdLevel);
   const fallbackImg = getCategoryFallbackImage(event.category);
@@ -184,25 +226,60 @@ export function EventDetailModal({
         >
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {[
-              { id: 'overview', label: 'Location & Crowd' },
-              { id: 'schedule', label: 'Schedule & Route' },
-              { id: 'media', label: `Photos & Video (${event.gallery?.length || 1})` }
-            ].map((t) => (
+              { id: 'overview', label: t?.modalTabs?.overview || 'Location & Crowd' },
+              { id: 'schedule', label: t?.modalTabs?.schedule || 'Schedule & Route' },
+              {
+                id: 'media',
+                label: `${t?.modalTabs?.media || 'Photos & Video'} (${event.gallery?.length || 1})`
+              },
+              {
+                id: 'reviews',
+                label: t?.modalTabs?.reviews || 'Reviews',
+                badge: totalReviewsCount
+              }
+            ].map((tabItem) => (
               <button
-                key={t.id}
+                key={tabItem.id}
                 type="button"
-                onClick={() => setActiveTab(t.id)}
+                onClick={() => setActiveTab(tabItem.id)}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
                   padding: '7px 14px',
                   borderRadius: '9999px',
                   border: 'none',
-                  background: activeTab === t.id ? 'var(--brand-violet-800)' : 'var(--bg-card)',
-                  color: activeTab === t.id ? '#FFFFFF' : 'var(--text-primary)',
+                  background: activeTab === tabItem.id ? 'var(--brand-violet-800)' : 'var(--bg-card)',
+                  color: activeTab === tabItem.id ? '#FFFFFF' : 'var(--text-primary)',
                   fontWeight: 700,
                   fontSize: '0.82rem'
                 }}
               >
-                {t.label}
+                {tabItem.id === 'reviews' && (
+                  <Star
+                    size={13}
+                    fill={activeTab === 'reviews' ? '#FFD166' : '#F59E0B'}
+                    color={activeTab === 'reviews' ? '#FFD166' : '#F59E0B'}
+                  />
+                )}
+                <span>{tabItem.label}</span>
+                {typeof tabItem.badge === 'number' && (
+                  <span
+                    style={{
+                      padding: '1px 7px',
+                      borderRadius: '9999px',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      background:
+                        activeTab === tabItem.id
+                          ? 'rgba(28, 232, 208, 0.22)'
+                          : 'var(--bg-subtle)',
+                      color: activeTab === tabItem.id ? '#1CE8D0' : 'var(--brand-violet-600)'
+                    }}
+                  >
+                    {tabItem.badge}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -604,6 +681,16 @@ export function EventDetailModal({
                 ))}
               </div>
             </div>
+          )}
+
+          {activeTab === 'reviews' && (
+            <EventReviewsTab
+              eventId={event.id}
+              reviews={reviews}
+              isLoading={isLoadingReviews}
+              onReviewAdded={handleReviewAdded}
+              t={t}
+            />
           )}
         </div>
       </div>

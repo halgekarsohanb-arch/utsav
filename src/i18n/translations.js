@@ -89,7 +89,46 @@ export const TRANSLATIONS = {
     overlapWarning: 'Timing Overlap Detected',
     overlapDesc: 'This event overlaps with another saved listing on your itinerary.',
     shareWhatsApp: 'Share Plan on WhatsApp',
-    clearAll: 'Clear All'
+    clearAll: 'Clear All',
+    modalTabs: {
+      overview: 'Location & Crowd',
+      schedule: 'Schedule & Route',
+      media: 'Photos & Video',
+      reviews: 'Reviews'
+    },
+    reviews: {
+      sectionTitle: 'Community Reviews & Ratings',
+      basedOnSingular: 'review',
+      basedOnPlural: 'reviews',
+      noRatingsYet: 'No ratings yet',
+      writeReviewBtn: 'Write a Review',
+      hideFormBtn: 'Close Form',
+      ratingLabel: 'Your Rating',
+      nameLabel: 'Your Name',
+      namePlaceholder: 'e.g., Rohan Kulkarni',
+      vibeLabel: 'Actual Crowd Vibe (Optional)',
+      commentLabel: 'Your Experience & Tips',
+      commentPlaceholder:
+        'Share crowd flow, best viewing spots, parking tips, or stage highlights...',
+      submitBtn: 'Post Review',
+      submittingBtn: 'Posting...',
+      successToast: 'Thank you! Your Belagavi event review has been posted.',
+      emptyTitle: 'No reviews yet — be the first to share your experience!',
+      emptyDesc:
+        'Help fellow Belagavi visitors with crowd updates, parking notes, and honest ratings.',
+      loading: 'Loading community reviews...',
+      justNow: 'Just now',
+      minutesAgo: 'm ago',
+      hoursAgo: 'h ago',
+      daysAgo: 'days ago',
+      dayAgo: '1 day ago',
+      vibes: {
+        Manageable: 'Manageable',
+        Packed: 'Packed',
+        'Well-Organized': 'Well-Organized',
+        'Family-Friendly': 'Family-Friendly'
+      }
+    }
   },
   kn: {
     brandSubtitle: 'ಉತ್ಸವ ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳು',
@@ -181,6 +220,45 @@ export const TRANSLATIONS = {
     overlapWarning: 'ಸಮಯ ಹೊಂದಾಣಿಕೆ ಎಚ್ಚರಿಕೆ',
     overlapDesc: 'ಈ ಕಾರ್ಯಕ್ರಮದ ಸಮಯವು ನಿಮ್ಮ ಯೋಜನೆಯಲ್ಲಿರುವ ಮತ್ತೊಂದು ಕಾರ್ಯಕ್ರಮದೊಂದಿಗೆ ಘರ್ಷಿಸುತ್ತದೆ.',
     shareWhatsApp: 'WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',
-    clearAll: 'ಎಲ್ಲಾ ಅಳಿಸಿ'
+    clearAll: 'ಎಲ್ಲಾ ಅಳಿಸಿ',
+    modalTabs: {
+      overview: 'ಸ್ಥಳ ಮತ್ತು ಜನಸಂದಣಿ',
+      schedule: 'ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಮಾರ್ಗ',
+      media: 'ಚಿತ್ರ ಮತ್ತು ವೀಡಿಯೊ',
+      reviews: 'ವಿಮರ್ಶೆಗಳು'
+    },
+    reviews: {
+      sectionTitle: 'ಸಮುದಾಯ ವಿಮರ್ಶೆಗಳು ಮತ್ತು ರೇಟಿಂಗ್‌ಗಳು',
+      basedOnSingular: 'ವಿಮರ್ಶೆ',
+      basedOnPlural: 'ವಿಮರ್ಶೆಗಳು',
+      noRatingsYet: 'ಇನ್ನೂ ರೇಟಿಂಗ್ ಇಲ್ಲ',
+      writeReviewBtn: 'ವಿಮರ್ಶೆ ಬರೆಯಿರಿ',
+      hideFormBtn: 'ಫಾರ್ಮ್ ಮುಚ್ಚಿ',
+      ratingLabel: 'ನಿಮ್ಮ ರೇಟಿಂಗ್',
+      nameLabel: 'ನಿಮ್ಮ ಹೆಸರು',
+      namePlaceholder: 'ಉದಾ., ರೋಹನ್ ಕುಲಕರ್ಣಿ',
+      vibeLabel: 'ವಾಸ್ತವಿಕ ಜನಸಂದಣಿ ಅನುಭವ (ಐಚ್ಛಿಕ)',
+      commentLabel: 'ನಿಮ್ಮ ಅನುಭವ ಮತ್ತು ಸಲಹೆಗಳು',
+      commentPlaceholder:
+        'ಜನಸಂದಣಿ, ಉತ್ತಮ ವೀಕ್ಷಣಾ ಸ್ಥಳ, ಪಾರ್ಕಿಂಗ್ ಅಥವಾ ಕಾರ್ಯಕ್ರಮದ ವಿಶೇಷತೆಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ...',
+      submitBtn: 'ವಿಮರ್ಶೆ ಪ್ರಕಟಿಸಿ',
+      submittingBtn: 'ಪ್ರಕಟಿಸಲಾಗುತ್ತಿದೆ...',
+      successToast: 'ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಬೆಳಗಾವಿ ಕಾರ್ಯಕ್ರಮದ ವಿಮರ್ಶೆಯನ್ನು ಪ್ರಕಟಿಸಲಾಗಿದೆ.',
+      emptyTitle: 'ಇನ್ನೂ ವಿಮರ್ಶೆಗಳಿಲ್ಲ — ಮೊದಲಿಗರಾಗಿ ನಿಮ್ಮ ಅನುಭವ ಹಂಚಿಕೊಳ್ಳಿ!',
+      emptyDesc:
+        'ಜನಸಂದಣಿ ಮಾಹಿತಿ, ಪಾರ್ಕಿಂಗ್ ಸಲಹೆಗಳು ಮತ್ತು ಪ್ರಾಮಾಣಿಕ ರೇಟಿಂಗ್‌ಗಳೊಂದಿಗೆ ಇತರರಿಗೆ ಸಹಾಯ ಮಾಡಿ.',
+      loading: 'ಸಮುದಾಯ ವಿಮರ್ಶೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...',
+      justNow: 'ಈಗಷ್ಟೇ',
+      minutesAgo: 'ನಿ. ಹಿಂದೆ',
+      hoursAgo: 'ಗಂ. ಹಿಂದೆ',
+      daysAgo: 'ದಿನಗಳ ಹಿಂದೆ',
+      dayAgo: '1 ದಿನದ ಹಿಂದೆ',
+      vibes: {
+        Manageable: 'ನಿಯಂತ್ರಿತ',
+        Packed: 'ತುಂಬಿದ ಜನಸಂದಣಿ',
+        'Well-Organized': 'ಸುಸಜ್ಜಿತ ವ್ಯವಸ್ಥೆ',
+        'Family-Friendly': 'ಕುಟುಂಬ ಸ್ನೇಹಿ'
+      }
+    }
   }
 };

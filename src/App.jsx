@@ -2,7 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarX2, Sparkles } from 'lucide-react';
 import { INITIAL_EVENTS } from './data/belagaviEvents';
 import { TRANSLATIONS } from './i18n/translations';
-import { fetchBelagaviEvents, isSupabaseConfigured } from './lib/supabase';
+import {
+  buildReviewSummariesFromList,
+  fetchAllReviewSummaries,
+  fetchBelagaviEvents,
+  isSupabaseConfigured
+} from './lib/supabase';
 import { computeDynamicEventStatus } from './utils/calendar';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -75,10 +80,43 @@ export default function App() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [selectedEventTab, setSelectedEventTab] = useState('overview');
+  const [reviewSummaries, setReviewSummaries] = useState({});
   const [videoEvent, setVideoEvent] = useState(null);
   const [inquiryEventSlug, setInquiryEventSlug] = useState('');
   const [isPlannerOpen, setIsPlannerOpen] = useState(false);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
+
+  const handleOpenEventModal = (event, tab = 'overview') => {
+    setSelectedEventTab(tab);
+    setSelectedEvent(event);
+  };
+
+  const handleReviewSubmitted = (eventId, updatedEventReviews) => {
+    const updatedMap = buildReviewSummariesFromList(updatedEventReviews);
+    if (updatedMap[eventId]) {
+      setReviewSummaries((prev) => ({
+        ...prev,
+        [eventId]: updatedMap[eventId]
+      }));
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchAllReviewSummaries()
+      .then((summaries) => {
+        if (!cancelled && summaries) {
+          setReviewSummaries(summaries);
+        }
+      })
+      .catch(() => {
+        // Ignore review summary fetch failures
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -237,9 +275,10 @@ export default function App() {
         <HeroSection
           featuredEvents={featuredEvents}
           totalEvents={events.length}
+          reviewSummaries={reviewSummaries}
           bookmarkedIds={bookmarkedIds}
           onToggleBookmark={handleToggleBookmark}
-          onSelectEvent={setSelectedEvent}
+          onSelectEvent={handleOpenEventModal}
           onNavigate={handleNavigate}
           lang={lang}
           t={t}
@@ -334,9 +373,10 @@ export default function App() {
                   <EventCard
                     key={event.id}
                     event={event}
+                    reviewSummary={reviewSummaries[event.id]}
                     isBookmarked={bookmarkedIds.includes(event.id)}
                     onToggleBookmark={handleToggleBookmark}
-                    onSelect={setSelectedEvent}
+                    onSelect={handleOpenEventModal}
                     onPlayVideo={setVideoEvent}
                     lang={lang}
                     t={t}
@@ -349,7 +389,7 @@ export default function App() {
 
         <CrowdMapExplorer
           events={events}
-          onSelectEvent={setSelectedEvent}
+          onSelectEvent={handleOpenEventModal}
           isNightTheme={isNightTheme}
           t={t}
         />
@@ -358,7 +398,7 @@ export default function App() {
           events={events}
           bookmarkedIds={bookmarkedIds}
           onToggleBookmark={handleToggleBookmark}
-          onSelectEvent={setSelectedEvent}
+          onSelectEvent={handleOpenEventModal}
           lang={lang}
           t={t}
         />
@@ -366,7 +406,7 @@ export default function App() {
         <MediaGallerySection
           events={events}
           onPlayVideo={setVideoEvent}
-          onSelectEvent={setSelectedEvent}
+          onSelectEvent={handleOpenEventModal}
           lang={lang}
           t={t}
         />
@@ -389,9 +429,15 @@ export default function App() {
 
       <EventDetailModal
         event={selectedEvent}
+        initialTab={selectedEventTab}
+        reviewSummary={selectedEvent ? reviewSummaries[selectedEvent.id] : null}
+        onReviewSubmitted={handleReviewSubmitted}
         isBookmarked={selectedEvent ? bookmarkedIds.includes(selectedEvent.id) : false}
         onToggleBookmark={handleToggleBookmark}
-        onClose={() => setSelectedEvent(null)}
+        onClose={() => {
+          setSelectedEvent(null);
+          setSelectedEventTab('overview');
+        }}
         onPlayVideo={(ev) => {
           setSelectedEvent(null);
           setVideoEvent(ev);
@@ -411,7 +457,7 @@ export default function App() {
         onUpdateNote={(id, text) => setVisitNotes((prev) => ({ ...prev, [id]: text }))}
         onRemoveBookmark={handleToggleBookmark}
         onClearAll={() => setBookmarkedIds([])}
-        onSelectEvent={setSelectedEvent}
+        onSelectEvent={handleOpenEventModal}
         lang={lang}
         t={t}
       />
