@@ -615,64 +615,99 @@ export function EventDetailModal({
                     padding: 18,
                     borderRadius: 16,
                     color: '#FFFFFF',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12
+                    display: 'grid',
+                    gap: 14
                   }}
                 >
-                  <div>
-                    <div style={{ fontSize: '0.74rem', color: '#1CE8D0', fontWeight: 700 }}>
-                      FEATURED VIDEO REEL · {event.videoReel.duration}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.74rem', color: '#1CE8D0', fontWeight: 700 }}>
+                        FEATURED VIDEO REEL · {event.videoReel.duration}
+                      </div>
+                      <div className="font-display" style={{ fontSize: '1.1rem', fontWeight: 700 }}>
+                        {event.videoReel.title}
+                      </div>
                     </div>
-                    <div className="font-display" style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-                      {event.videoReel.title}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      onClick={() => onPlayVideo(event)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 7,
-                        padding: '10px 18px',
-                        borderRadius: '9999px',
-                        border: 'none',
-                        background: '#1CE8D0',
-                        color: '#170B32',
-                        fontWeight: 700
-                      }}
-                    >
-                      <Film size={16} />
-                      Watch Preview Reel
-                    </button>
-                    {event.videoReel.instagramUrl && (
-                      <a
-                        href={event.videoReel.instagramUrl}
-                        target="_blank"
-                        rel="noreferrer"
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => onPlayVideo(event)}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: 6,
-                          padding: '10px 16px',
+                          gap: 7,
+                          padding: '10px 18px',
                           borderRadius: '9999px',
-                          border: '1px solid rgba(255,255,255,0.3)',
-                          background: 'rgba(232, 69, 166, 0.24)',
-                          color: '#FFFFFF',
-                          textDecoration: 'none',
-                          fontWeight: 700,
-                          fontSize: '0.88rem'
+                          border: 'none',
+                          background: '#1CE8D0',
+                          color: '#170B32',
+                          fontWeight: 700
                         }}
                       >
-                        Open on Instagram
-                        <ExternalLink size={14} />
-                      </a>
-                    )}
+                        <Film size={16} />
+                        Watch Highlight Chapters
+                      </button>
+                      {event.videoReel.instagramUrl && (
+                        <a
+                          href={event.videoReel.instagramUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '10px 16px',
+                            borderRadius: '9999px',
+                            border: '1px solid rgba(255,255,255,0.3)',
+                            background: 'rgba(232, 69, 166, 0.28)',
+                            color: '#FFFFFF',
+                            textDecoration: 'none',
+                            fontWeight: 700,
+                            fontSize: '0.88rem'
+                          }}
+                        >
+                          Open on Instagram
+                          <ExternalLink size={14} />
+                        </a>
+                      )}
+                    </div>
                   </div>
+
+                  {event.videoReel.embedUrl && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        background: 'rgba(14, 6, 32, 0.72)',
+                        borderRadius: 14,
+                        padding: 12,
+                        border: '1px solid rgba(255,255,255,0.12)'
+                      }}
+                    >
+                      <iframe
+                        src={event.videoReel.embedUrl}
+                        title={event.videoReel.title || `${event.title} Instagram Reel`}
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allowFullScreen
+                        style={{
+                          width: '100%',
+                          maxWidth: 380,
+                          height: 480,
+                          border: 'none',
+                          borderRadius: 12,
+                          background: '#160930'
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
 

@@ -224,7 +224,7 @@ export function EventCard({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onPlayVideo(event);
+                  onSelect(event, 'media');
                 }}
                 aria-label={`Play video preview for ${event.title}`}
                 style={{

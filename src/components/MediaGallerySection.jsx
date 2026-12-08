@@ -5,16 +5,11 @@ import { getCategoryFallbackImage } from '../data/belagaviEvents';
 export function VideoReelModal({ event, onClose }) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
-  const hasInstagramReel = Boolean(event?.videoReel?.embedUrl || event?.videoReel?.instagramUrl);
-  const [viewMode, setViewMode] = useState(hasInstagramReel ? 'instagram' : 'slideshow');
 
   useEffect(() => {
     setProgress(0);
     setIsPlaying(true);
-    setViewMode(
-      event?.videoReel?.embedUrl || event?.videoReel?.instagramUrl ? 'instagram' : 'slideshow'
-    );
-  }, [event?.id, event?.videoReel?.embedUrl, event?.videoReel?.instagramUrl]);
+  }, [event?.id]);
 
   const fallbackImg = event ? getCategoryFallbackImage(event.category) : '';
   const slides = event?.gallery?.length
@@ -22,12 +17,12 @@ export function VideoReelModal({ event, onClose }) {
     : [{ url: event?.coverImage || fallbackImg, caption: event?.title }];
 
   useEffect(() => {
-    if (!event || !isPlaying || viewMode !== 'slideshow') return undefined;
+    if (!event || !isPlaying) return undefined;
     const timer = setInterval(() => {
       setProgress((prev) => (prev >= 100 ? 0 : prev + 1));
     }, 110);
     return () => clearInterval(timer);
-  }, [event, isPlaying, viewMode]);
+  }, [event, isPlaying]);
 
   if (!event) return null;
 
@@ -75,6 +70,7 @@ export function VideoReelModal({ event, onClose }) {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: 12,
             padding: '14px 18px',
             borderBottom: '1px solid rgba(255,255,255,0.12)'
           }}
@@ -85,77 +81,13 @@ export function VideoReelModal({ event, onClose }) {
               <div className="font-display" style={{ fontWeight: 700, fontSize: '1rem' }}>
                 {event.videoReel?.title || event.title}
               </div>
-              <div style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.7)' }}>
-                {event.venueName} · {event.neighborhood}
+              <div style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.78)' }}>
+                {event.dateLabel} · {event.timings} · {event.venueName}
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close video reel"
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: '9999px',
-              border: '1px solid rgba(255,255,255,0.2)',
-              background: 'rgba(255,255,255,0.08)',
-              color: '#FFFFFF',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <X size={16} />
-          </button>
-        </div>
 
-        {hasInstagramReel && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 10,
-              padding: '10px 18px',
-              background: 'rgba(255,255,255,0.04)',
-              borderBottom: '1px solid rgba(255,255,255,0.1)'
-            }}
-          >
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                type="button"
-                onClick={() => setViewMode('instagram')}
-                style={{
-                  padding: '6px 13px',
-                  borderRadius: '9999px',
-                  border: 'none',
-                  background: viewMode === 'instagram' ? '#E845A6' : 'rgba(255,255,255,0.1)',
-                  color: '#FFFFFF',
-                  fontSize: '0.78rem',
-                  fontWeight: 700
-                }}
-              >
-                Instagram Reel
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('slideshow')}
-                style={{
-                  padding: '6px 13px',
-                  borderRadius: '9999px',
-                  border: 'none',
-                  background: viewMode === 'slideshow' ? '#1CE8D0' : 'rgba(255,255,255,0.1)',
-                  color: viewMode === 'slideshow' ? '#170B32' : '#FFFFFF',
-                  fontSize: '0.78rem',
-                  fontWeight: 700
-                }}
-              >
-                Highlight Chapters
-              </button>
-            </div>
-
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {event.videoReel?.instagramUrl && (
               <a
                 href={event.videoReel.instagramUrl}
@@ -164,162 +96,150 @@ export function VideoReelModal({ event, onClose }) {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
-                  padding: '6px 13px',
+                  gap: 5,
+                  padding: '6px 11px',
                   borderRadius: '9999px',
-                  border: '1px solid rgba(28, 232, 208, 0.45)',
-                  background: 'rgba(28, 232, 208, 0.14)',
-                  color: '#1CE8D0',
+                  border: '1px solid rgba(232, 69, 166, 0.5)',
+                  background: 'rgba(232, 69, 166, 0.2)',
+                  color: '#FFFFFF',
                   textDecoration: 'none',
-                  fontSize: '0.78rem',
+                  fontSize: '0.75rem',
                   fontWeight: 700
                 }}
               >
-                Open on Instagram
-                <ExternalLink size={13} />
+                Instagram
+                <ExternalLink size={12} />
               </a>
             )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close video reel"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: '9999px',
+                border: '1px solid rgba(255,255,255,0.2)',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#FFFFFF',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <X size={16} />
+            </button>
           </div>
-        )}
+        </div>
 
-        {viewMode === 'instagram' && event.videoReel?.embedUrl ? (
+        <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', background: '#0E0620' }}>
+          <img
+            src={activeSlide.url || fallbackImg}
+            alt={activeSlide.caption}
+            onError={(e) => {
+              e.currentTarget.src = fallbackImg;
+            }}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              transform: isPlaying ? 'scale(1.06)' : 'scale(1)',
+              transition: 'transform 6s ease'
+            }}
+          />
           <div
             style={{
-              padding: '18px',
-              background: '#0E0620',
-              display: 'flex',
-              justifyContent: 'center',
-              maxHeight: '72vh',
-              overflowY: 'auto'
+              position: 'absolute',
+              inset: 0,
+              background:
+                'linear-gradient(180deg, rgba(14,6,32,0.18) 0%, rgba(14,6,32,0.84) 100%)'
+            }}
+          />
+
+          <div
+            style={{
+              position: 'absolute',
+              top: 14,
+              left: 14,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '4px 11px',
+              borderRadius: '9999px',
+              background: 'rgba(232,69,166,0.9)',
+              fontSize: '0.74rem',
+              fontWeight: 700
             }}
           >
-            <iframe
-              src={event.videoReel.embedUrl}
-              title={event.videoReel?.title || `${event.title} Instagram Reel`}
-              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-              allowFullScreen
-              style={{
-                width: '100%',
-                maxWidth: 400,
-                height: 540,
-                border: 'none',
-                borderRadius: 16,
-                background: '#160930'
-              }}
-            />
+            <Sparkles size={12} />
+            Belagavi Highlight Reel · {event.videoReel?.duration || '01:45'}
           </div>
-        ) : (
-          <>
-            <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', background: '#0E0620' }}>
-              <img
-                src={activeSlide.url || fallbackImg}
-                alt={activeSlide.caption}
-                onError={(e) => {
-                  e.currentTarget.src = fallbackImg;
-                }}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  transform: isPlaying ? 'scale(1.06)' : 'scale(1)',
-                  transition: 'transform 6s ease'
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background:
-                    'linear-gradient(180deg, rgba(14,6,32,0.18) 0%, rgba(14,6,32,0.84) 100%)'
-                }}
-              />
 
-              <div
+          <div style={{ position: 'absolute', bottom: 18, left: 18, right: 18 }}>
+            <div style={{ fontSize: '0.76rem', color: '#1CE8D0', fontWeight: 700, marginBottom: 4 }}>
+              CHAPTER {activeSlideIdx + 1} OF {slides.length} · {activeHighlight}
+            </div>
+            <div style={{ fontSize: '1.02rem', fontWeight: 600 }}>{activeSlide.caption}</div>
+          </div>
+        </div>
+
+        <div style={{ padding: '14px 18px', display: 'grid', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: '9999px',
+                border: 'none',
+                background: '#1CE8D0',
+                color: '#170B32',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+              aria-label={isPlaying ? 'Pause preview' : 'Play preview'}
+            >
+              {isPlaying ? <Pause size={17} /> : <Play size={17} />}
+            </button>
+
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={progress}
+              onChange={(e) => setProgress(Number(e.target.value))}
+              aria-label="Seek video reel timeline"
+              style={{ flex: 1, accentColor: '#1CE8D0' }}
+            />
+
+            <span className="font-mono" style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.78)' }}>
+              {event.videoReel?.duration || '01:45'}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {highlights.map((h, i) => (
+              <button
+                key={h}
+                type="button"
+                onClick={() => setProgress(Math.round((i / highlights.length) * 100))}
                 style={{
-                  position: 'absolute',
-                  top: 14,
-                  left: 14,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '4px 11px',
+                  padding: '5px 10px',
                   borderRadius: '9999px',
-                  background: 'rgba(232,69,166,0.9)',
-                  fontSize: '0.74rem',
-                  fontWeight: 700
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  background: 'rgba(255,255,255,0.06)',
+                  color: '#FFFFFF',
+                  fontSize: '0.75rem'
                 }}
               >
-                <Sparkles size={12} />
-                Belagavi Highlight Reel · {event.videoReel?.duration || '01:45'}
-              </div>
-
-              <div style={{ position: 'absolute', bottom: 18, left: 18, right: 18 }}>
-                <div style={{ fontSize: '0.76rem', color: '#1CE8D0', fontWeight: 700, marginBottom: 4 }}>
-                  CHAPTER {activeSlideIdx + 1} OF {slides.length} · {activeHighlight}
-                </div>
-                <div style={{ fontSize: '1.02rem', fontWeight: 600 }}>{activeSlide.caption}</div>
-              </div>
-            </div>
-
-            <div style={{ padding: '14px 18px', display: 'grid', gap: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying((p) => !p)}
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: '9999px',
-                    border: 'none',
-                    background: '#1CE8D0',
-                    color: '#170B32',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0
-                  }}
-                  aria-label={isPlaying ? 'Pause preview' : 'Play preview'}
-                >
-                  {isPlaying ? <Pause size={17} /> : <Play size={17} />}
-                </button>
-
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={progress}
-                  onChange={(e) => setProgress(Number(e.target.value))}
-                  aria-label="Seek video reel timeline"
-                  style={{ flex: 1, accentColor: '#1CE8D0' }}
-                />
-
-                <span className="font-mono" style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.78)' }}>
-                  {event.videoReel?.duration || '01:45'}
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {highlights.map((h, i) => (
-                  <button
-                    key={h}
-                    type="button"
-                    onClick={() => setProgress(Math.round((i / highlights.length) * 100))}
-                    style={{
-                      padding: '5px 10px',
-                      borderRadius: '9999px',
-                      border: '1px solid rgba(255,255,255,0.18)',
-                      background: 'rgba(255,255,255,0.06)',
-                      color: '#FFFFFF',
-                      fontSize: '0.75rem'
-                    }}
-                  >
-                    {i + 1}. {h}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
+                {i + 1}. {h}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -421,11 +341,21 @@ export function MediaGallerySection({ events, onPlayVideo, onSelectEvent, lang, 
               <div
                 key={ev.id}
                 className="event-card"
+                onClick={() => onSelectEvent(ev, filterType === 'reels' ? 'media' : 'overview')}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectEvent(ev, filterType === 'reels' ? 'media' : 'overview');
+                  }
+                }}
                 style={{
                   background: 'var(--bg-media-card)',
                   overflow: 'hidden',
                   display: 'flex',
-                  flexDirection: 'column'
+                  flexDirection: 'column',
+                  cursor: 'pointer'
                 }}
               >
                 <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden' }}>
@@ -445,38 +375,14 @@ export function MediaGallerySection({ events, onPlayVideo, onSelectEvent, lang, 
                       background: 'linear-gradient(180deg, transparent 35%, rgba(18,8,38,0.86) 100%)'
                     }}
                   />
-                  {ev.videoReel?.instagramUrl && (
-                    <a
-                      href={ev.videoReel.instagramUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      style={{
-                        position: 'absolute',
-                        top: 10,
-                        left: 10,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 5,
-                        padding: '4px 10px',
-                        borderRadius: '9999px',
-                        background: 'rgba(232, 69, 166, 0.92)',
-                        color: '#FFFFFF',
-                        textDecoration: 'none',
-                        fontSize: '0.71rem',
-                        fontWeight: 700
-                      }}
-                    >
-                      <Film size={11} />
-                      Instagram Reel
-                      <ExternalLink size={11} />
-                    </a>
-                  )}
                   {filterType !== 'photos' && (
                     <button
                       type="button"
-                      onClick={() => onPlayVideo(ev)}
-                      aria-label={`Play reel for ${ev.title}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectEvent(ev, 'media');
+                      }}
+                      aria-label={`Open photos & reel for ${ev.title}`}
                       style={{
                         position: 'absolute',
                         top: '50%',
@@ -542,12 +448,18 @@ export function MediaGallerySection({ events, onPlayVideo, onSelectEvent, lang, 
                       {titleText}
                     </div>
                     <div style={{ fontSize: '0.76rem', color: 'var(--media-muted)' }}>
+                      {ev.dateLabel} · {ev.timings}
+                    </div>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--media-muted)', marginTop: 2 }}>
                       {ev.gallery?.length || 1} photos · {ev.venueName}
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => onSelectEvent(ev)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectEvent(ev, 'overview');
+                    }}
                     style={{
                       padding: '6px 12px',
                       borderRadius: '9999px',
@@ -559,7 +471,7 @@ export function MediaGallerySection({ events, onPlayVideo, onSelectEvent, lang, 
                       flexShrink: 0
                     }}
                   >
-                    {t.galleryBtn}
+                    {t.detailsBtn}
                   </button>
                 </div>
               </div>
