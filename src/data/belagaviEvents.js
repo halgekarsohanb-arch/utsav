@@ -241,6 +241,8 @@ export const INITIAL_EVENTS = [
     videoReel: {
       title: 'Belagavi Karnataka Rajyotsava Midnight & Rath Parade Reel',
       duration: '02:35',
+      instagramUrl: 'https://www.instagram.com/reel/DMpyNFRvQ0k/?cnvx=MXJ0ZzZhem9hMTd5eg==',
+      embedUrl: 'https://www.instagram.com/reel/DMpyNFRvQ0k/embed',
       thumbnailUrl:
         'https://mvnwzwbkldpjnypiotzv.supabase.co/storage/v1/object/public/event-media/events/karnataka-rajyotsava.jpg',
       highlights: [

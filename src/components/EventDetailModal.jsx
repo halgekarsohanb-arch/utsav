@@ -630,24 +630,49 @@ export function EventDetailModal({
                       {event.videoReel.title}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onPlayVideo(event)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 7,
-                      padding: '10px 18px',
-                      borderRadius: '9999px',
-                      border: 'none',
-                      background: '#1CE8D0',
-                      color: '#170B32',
-                      fontWeight: 700
-                    }}
-                  >
-                    <Film size={16} />
-                    Watch Preview Reel
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => onPlayVideo(event)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 7,
+                        padding: '10px 18px',
+                        borderRadius: '9999px',
+                        border: 'none',
+                        background: '#1CE8D0',
+                        color: '#170B32',
+                        fontWeight: 700
+                      }}
+                    >
+                      <Film size={16} />
+                      Watch Preview Reel
+                    </button>
+                    {event.videoReel.instagramUrl && (
+                      <a
+                        href={event.videoReel.instagramUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '10px 16px',
+                          borderRadius: '9999px',
+                          border: '1px solid rgba(255,255,255,0.3)',
+                          background: 'rgba(232, 69, 166, 0.24)',
+                          color: '#FFFFFF',
+                          textDecoration: 'none',
+                          fontWeight: 700,
+                          fontSize: '0.88rem'
+                        }}
+                      >
+                        Open on Instagram
+                        <ExternalLink size={14} />
+                      </a>
+                    )}
+                  </div>
                 </div>
               )}
 

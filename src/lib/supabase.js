@@ -63,9 +63,11 @@ export function mapDbEventToUi(row) {
     videoReel: row.video_reel
       ? {
           ...row.video_reel,
-          thumbnailUrl: row.video_reel.thumbnailUrl || cover
+          thumbnailUrl: row.video_reel.thumbnailUrl || cover,
+          instagramUrl: row.video_reel.instagramUrl || localMatch?.videoReel?.instagramUrl || null,
+          embedUrl: row.video_reel.embedUrl || localMatch?.videoReel?.embedUrl || null
         }
-      : null,
+      : localMatch?.videoReel || null,
     source: row.source || 'curated'
   };
 }
