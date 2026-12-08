@@ -56,8 +56,27 @@ export const TRANSLATIONS = {
     crowdLevels: {
       'Low Crowd': 'Low Crowd',
       Moderate: 'Moderate',
+      High: 'High',
       'High Crowd': 'High Crowd',
-      'Peak Surge': 'Peak Surge'
+      'Very High': 'Very High',
+      'Peak Surge': 'Peak Surge',
+      Extreme: 'Extreme'
+    },
+    sortOptions: {
+      craze: 'Highest Craze First',
+      upcoming: 'Upcoming First',
+      calendar: 'Calendar Order'
+    },
+    crazeBadges: {
+      '#1 Mega Craze': '#1 Mega Craze',
+      'City-Wide Craze': 'City-Wide Craze',
+      'Mega Procession': 'Mega Procession',
+      '9-Night Craze': '9-Night Craze',
+      'Street Craze': 'Street Craze',
+      'Upcoming Craze': 'Upcoming Craze',
+      'Festival of Lights': 'Festival of Lights',
+      'Youth Craze': 'Youth Craze',
+      'Sky Carnival': 'Sky Carnival'
     },
     mapEyebrow: 'Interactive Leaflet Radar · Belagavi',
     mapTitle: 'Belagavi Crowd Zones & Gathering Spots',
@@ -203,8 +222,27 @@ export const TRANSLATIONS = {
     crowdLevels: {
       'Low Crowd': 'ಕಡಿಮೆ ಜನಸಂದಣಿ',
       Moderate: 'ಮಧ್ಯಮ ಜನಸಂದಣಿ',
+      High: 'ಹೆಚ್ಚು ಜನಸಂದಣಿ',
       'High Crowd': 'ಹೆಚ್ಚು ಜನಸಂದಣಿ',
-      'Peak Surge': 'ಅತಿ ಹೆಚ್ಚು ಜನಸಂದಣಿ'
+      'Very High': 'ಅತಿ ಹೆಚ್ಚು ಜನಸಂದಣಿ',
+      'Peak Surge': 'ಅತಿ ಹೆಚ್ಚು ಜನಸಂದಣಿ',
+      Extreme: 'ಭಾರೀ ಜನಸಂದಣಿ'
+    },
+    sortOptions: {
+      craze: 'ಅತಿ ಹೆಚ್ಚು ಕ್ರೇಜ್ ಮೊದಲು',
+      upcoming: 'ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮ ಮೊದಲು',
+      calendar: 'ಕ್ಯಾಲೆಂಡರ್ ಕ್ರಮ'
+    },
+    crazeBadges: {
+      '#1 Mega Craze': '#1 ಮೆಗಾ ಕ್ರೇಜ್',
+      'City-Wide Craze': 'ನಗರವ್ಯಾಪಿ ಕ್ರೇಜ್',
+      'Mega Procession': 'ಭವ್ಯ ಮೆರವಣಿಗೆ',
+      '9-Night Craze': '9 ರಾತ್ರಿಗಳ ಕ್ರೇಜ್',
+      'Street Craze': 'ಬೀದಿ ಸಂಭ್ರಮ ಕ್ರೇಜ್',
+      'Upcoming Craze': 'ಮುಂಬರುವ ಕ್ರೇಜ್',
+      'Festival of Lights': 'ಬೆಳಕಿನ ಹಬ್ಬ',
+      'Youth Craze': 'ಯುವಜನ ಕ್ರೇಜ್',
+      'Sky Carnival': 'ಗಾಳಿಪಟ ಉತ್ಸವ'
     },
     mapEyebrow: 'ಇಂಟರಾಕ್ಟಿವ್ ಲೀಫ್ಲೆಟ್ ನಕ್ಷೆ · ಬೆಳಗಾವಿ',
     mapTitle: 'ಬೆಳಗಾವಿ ಜನಸಂದಣಿ ವಲಯಗಳು ಮತ್ತು ತಾಣಗಳು',

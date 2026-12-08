@@ -78,6 +78,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedNeighborhood, setSelectedNeighborhood] = useState('All Areas');
   const [selectedStatus, setSelectedStatus] = useState('active');
+  const [sortBy, setSortBy] = useState('craze');
 
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [selectedEventTab, setSelectedEventTab] = useState('overview');
@@ -152,21 +153,7 @@ export default function App() {
         if (!cancelled) setIsLoadingEvents(false);
       });
 
-    const renderEventCard = (event) => (
-    <EventCard
-      key={event.id}
-      event={event}
-      reviewSummary={reviewSummaries[event.id]}
-      isBookmarked={bookmarkedIds.includes(event.id)}
-      onToggleBookmark={handleToggleBookmark}
-      onSelect={handleOpenEventModal}
-      onPlayVideo={setVideoEvent}
-      lang={lang}
-      t={t}
-    />
-  );
-
-  return () => {
+    return () => {
       cancelled = true;
     };
   }, []);
@@ -188,28 +175,16 @@ export default function App() {
   }, [rawEvents, lang]);
 
   const featuredEvents = useMemo(() => {
-    const featured = events
+    const featured = [...events]
       .filter((ev) => ev.featured)
       .sort((a, b) => {
-        if (a.id === 'karnataka-rajyotsava-belagavi') return -1;
-        if (b.id === 'karnataka-rajyotsava-belagavi') return 1;
-        return 0;
+        if (a.id === 'camp-christmas-nye-2026') return -1;
+        if (b.id === 'camp-christmas-nye-2026') return 1;
+        const crazeDiff = (Number(b.crazeScore) || 0) - (Number(a.crazeScore) || 0);
+        if (crazeDiff !== 0) return crazeDiff;
+        return (a.startDateISO || '').localeCompare(b.startDateISO || '');
       });
-    const renderEventCard = (event) => (
-    <EventCard
-      key={event.id}
-      event={event}
-      reviewSummary={reviewSummaries[event.id]}
-      isBookmarked={bookmarkedIds.includes(event.id)}
-      onToggleBookmark={handleToggleBookmark}
-      onSelect={handleOpenEventModal}
-      onPlayVideo={setVideoEvent}
-      lang={lang}
-      t={t}
-    />
-  );
-
-  return (featured.length > 0 ? featured : events).slice(0, 6);
+    return (featured.length > 0 ? featured : events).slice(0, 6);
   }, [events]);
 
   useEffect(() => {
@@ -249,8 +224,13 @@ export default function App() {
     const q = searchQuery.trim().toLowerCase();
     return events.filter((ev) => {
       const matchesCategory = selectedCategory === 'all' || ev.category === selectedCategory;
+      const areaToken = selectedNeighborhood.split(/[&/]/)[0].trim().toLowerCase();
       const matchesNeighborhood =
-        selectedNeighborhood === 'All Areas' || ev.neighborhood === selectedNeighborhood;
+        selectedNeighborhood === 'All Areas' ||
+        ev.neighborhood === selectedNeighborhood ||
+        ev.neighborhood.toLowerCase().includes(areaToken) ||
+        (selectedNeighborhood === 'Camp & Fort Area' &&
+          ev.neighborhood.toLowerCase().includes('camp'));
       const matchesQuery =
         !q ||
         ev.title.toLowerCase().includes(q) ||
@@ -287,44 +267,33 @@ export default function App() {
 
   const { activeFilteredEvents, completedFilteredEvents, filteredEvents } = useMemo(() => {
     const statusOrder = { 'Live Now': 0, Upcoming: 1, Completed: 2 };
-    const sortBySchedule = (a, b) => {
-      const sDiff = (statusOrder[a.dynamicStatus] ?? 3) - (statusOrder[b.dynamicStatus] ?? 3);
-      if (sDiff !== 0) return sDiff;
-      if (a.dynamicStatus === 'Completed') {
-        const renderEventCard = (event) => (
-    <EventCard
-      key={event.id}
-      event={event}
-      reviewSummary={reviewSummaries[event.id]}
-      isBookmarked={bookmarkedIds.includes(event.id)}
-      onToggleBookmark={handleToggleBookmark}
-      onSelect={handleOpenEventModal}
-      onPlayVideo={setVideoEvent}
-      lang={lang}
-      t={t}
-    />
-  );
-
-  return (b.startDateISO || '').localeCompare(a.startDateISO || '');
+    const sortEvents = (a, b) => {
+      if (sortBy === 'calendar') {
+        const dateDiff = (a.startDateISO || '').localeCompare(b.startDateISO || '');
+        if (dateDiff !== 0) return dateDiff;
+        return (Number(b.crazeScore) || 0) - (Number(a.crazeScore) || 0);
       }
-      const renderEventCard = (event) => (
-    <EventCard
-      key={event.id}
-      event={event}
-      reviewSummary={reviewSummaries[event.id]}
-      isBookmarked={bookmarkedIds.includes(event.id)}
-      onToggleBookmark={handleToggleBookmark}
-      onSelect={handleOpenEventModal}
-      onPlayVideo={setVideoEvent}
-      lang={lang}
-      t={t}
-    />
-  );
 
-  return (a.startDateISO || '').localeCompare(b.startDateISO || '');
+      if (sortBy === 'upcoming') {
+        const sDiff = (statusOrder[a.dynamicStatus] ?? 3) - (statusOrder[b.dynamicStatus] ?? 3);
+        if (sDiff !== 0) return sDiff;
+        if (a.dynamicStatus === 'Completed') {
+          const recDiff = (b.startDateISO || '').localeCompare(a.startDateISO || '');
+          if (recDiff !== 0) return recDiff;
+        } else {
+          const nearDiff = (a.startDateISO || '').localeCompare(b.startDateISO || '');
+          if (nearDiff !== 0) return nearDiff;
+        }
+        return (Number(b.crazeScore) || 0) - (Number(a.crazeScore) || 0);
+      }
+
+      // Default: 'craze' (Highest Craze First)
+      const crazeDiff = (Number(b.crazeScore) || 0) - (Number(a.crazeScore) || 0);
+      if (crazeDiff !== 0) return crazeDiff;
+      return (a.startDateISO || '').localeCompare(b.startDateISO || '');
     };
 
-    const sortedBase = [...baseFilteredEvents].sort(sortBySchedule);
+    const sortedBase = [...baseFilteredEvents].sort(sortEvents);
     const matchesSelected = (ev) => {
       if (selectedStatus === 'all') return true;
       if (selectedStatus === 'active') {
@@ -339,7 +308,7 @@ export default function App() {
       completedFilteredEvents: filtered.filter((ev) => ev.dynamicStatus === 'Completed'),
       filteredEvents: filtered
     };
-  }, [baseFilteredEvents, selectedStatus]);
+  }, [baseFilteredEvents, selectedStatus, sortBy]);
 
   const bookmarkedEvents = useMemo(
     () => events.filter((ev) => bookmarkedIds.includes(ev.id)),
@@ -372,6 +341,7 @@ export default function App() {
     setSelectedCategory('all');
     setSelectedNeighborhood('All Areas');
     setSelectedStatus('active');
+    setSortBy('craze');
   };
 
   const handleInquireAboutEvent = (event) => {
@@ -469,6 +439,8 @@ export default function App() {
               onNeighborhoodChange={setSelectedNeighborhood}
               selectedStatus={selectedStatus}
               onStatusChange={setSelectedStatus}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
               statusCounts={statusCounts}
               resultCount={filteredEvents.length}
               onResetFilters={handleResetFilters}

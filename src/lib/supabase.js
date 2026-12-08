@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { getCategoryFallbackImage } from '../data/belagaviEvents';
+import { getCategoryFallbackImage, INITIAL_EVENTS } from '../data/belagaviEvents';
 import { normalizeCrowdLevel } from '../utils/calendar';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -15,10 +15,13 @@ export function mapDbEventToUi(row) {
   const fallbackImg = getCategoryFallbackImage(row.category);
   const cover =
     row.cover_image && !row.cover_image.endsWith('.svg') ? row.cover_image : fallbackImg;
+  const localMatch = INITIAL_EVENTS.find((ev) => ev.id === (row.slug || row.id));
 
   return {
     id: row.slug || row.id,
     dbId: row.id,
+    crazeScore: Number(row.craze_score ?? localMatch?.crazeScore ?? 60),
+    crazeBadge: row.craze_badge || localMatch?.crazeBadge || null,
     title: row.title,
     titleKn: row.title_kn || row.local_tag || row.title,
     localTag: row.local_tag || '',
@@ -73,7 +76,7 @@ export async function fetchBelagaviEvents() {
     .from('events')
     .select('*')
     .eq('is_published', true)
-    .order('featured', { ascending: false })
+    .order('craze_score', { ascending: false })
     .order('start_date', { ascending: false });
 
   if (error) {

@@ -13,6 +13,7 @@ export const NEIGHBORHOODS = [
   'Tilakwadi',
   'Shahapur & Kapileshwar',
   'Camp & Fort Area',
+  'Khade Bazar & Ganpat Galli',
   'Udyambag',
   'Nehru Nagar',
   'Sadashiv Nagar',
@@ -172,6 +173,8 @@ export const BELAGAVI_CROWD_ZONES = [
 export const INITIAL_EVENTS = [
   {
     id: 'karnataka-rajyotsava-belagavi',
+    crazeScore: 99,
+    crazeBadge: 'City-Wide Craze',
     title: 'Karnataka Rajyotsava (71st State Formation Day)',
     titleKn: 'ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವ (71ನೇ ಕರ್ನಾಟಕ ರಾಜ್ಯೋದಯ ದಿನ)',
     localTag: 'ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವ · ರಾಣಿ ಚನ್ನಮ್ಮ ವೃತ್ತ',
@@ -249,6 +252,8 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'belagavi-ganeshotsav-shobha-yatra',
+    crazeScore: 100,
+    crazeBadge: '#1 Mega Craze',
     title: 'Belagavi Sarvajanik Ganeshotsav & Shobha Yatra',
     titleKn: 'ಬೆಳಗಾವಿ ಸಾರ್ವಜನಿಕ ಗಣೇಶೋತ್ಸವ ಮತ್ತು ಶೋಭಾ ಯಾತ್ರೆ',
     localTag: 'ಬೆಳಗಾವಿ ಗಣೇಶೋತ್ಸವ · ಶೋಭಾ ಯಾತ್ರೆ',
@@ -325,6 +330,7 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'vaccine-depot-kunda-craft-mela',
+    crazeScore: 65,
     title: 'Belagavi Kunda, Khadi & Winter Kite Mela',
     titleKn: 'ಬೆಳಗಾವಿ ಕುಂದಾ, ಖಾದಿ ಮತ್ತು ಚಳಿಗಾಲದ ಗಾಳಿಪಟ ಮೇಳ',
     localTag: 'ವ್ಯಾಕ್ಸಿನ್ ಡಿಪೋ ಮೈದಾನ · Tilakwadi Hub',
@@ -387,6 +393,8 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'aura-git-college-fest',
+    crazeScore: 84,
+    crazeBadge: 'Youth Craze',
     title: 'Aura 2026: GIT Techno-Cultural Utsav',
     titleKn: 'ಔರಾ 2026: ಕೆಎಲ್ಎಸ್ ಜಿಐಟಿ ತಾಂತ್ರಿಕ-ಸಾಂಸ್ಕೃತಿಕ ಉತ್ಸವ',
     localTag: 'KLS Gogte Institute of Technology · Annual Fest',
@@ -449,6 +457,7 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'kumar-gandharva-sangeet-sabha',
+    crazeScore: 62,
     title: 'Swara-Belagavi: Kumar Gandharva Sangeet Sabha',
     titleKn: 'ಸ್ವರ-ಬೆಳಗಾವಿ: ಕುಮಾರ ಗಂಧರ್ವ ಸಂಗೀತ ಸಭಾ',
     localTag: 'ಕುಮಾರ ಗಂಧರ್ವ ರಂಗಮಂದಿರ · Classical Heritage',
@@ -511,6 +520,7 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'kapileshwar-rathotsava-jatra',
+    crazeScore: 80,
     title: 'Shri Kapileshwar Annual Rathotsava & Jatra',
     titleKn: 'ಶ್ರೀ ಕಪಿಲೇಶ್ವರ ವಾರ್ಷಿಕ ರಥೋತ್ಸವ ಮತ್ತು ಜಾತ್ರೆ',
     localTag: 'ಕಪಿಲೇಶ್ವರ ರಥೋತ್ಸವ · Traditional Temple Fair',
@@ -578,12 +588,14 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'sardars-navratri-dandiya',
+    crazeScore: 94,
+    crazeBadge: '9-Night Craze',
     title: 'Belagavi Rang-Raas Navratri & Dandiya Nights',
     titleKn: 'ಬೆಳಗಾವಿ ರಂಗ್-ರಾಸ್ ನವರಾತ್ರಿ ಮತ್ತು ದಾಂಡಿಯಾ ರಾತ್ರಿಗಳು',
     localTag: 'ಸರ್ದಾರ್ ಮೈದಾನ · Community Garba',
     category: 'Public Festivals',
     status: 'Completed',
-    featured: false,
+    featured: true,
     dateLabel: 'Oct 11 - Oct 19, 2026',
     startDateISO: '2026-10-11',
     endDateISO: '2026-10-19',
@@ -640,6 +652,7 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'suvarna-soudha-winter-utsav',
+    crazeScore: 76,
     title: 'Suvarna Belagavi Winter Illumination & Folk Mela',
     titleKn: 'ಸುವರ್ಣ ಬೆಳಗಾವಿ ಚಳಿಗಾಲದ ದೀಪಾಲಂಕಾರ ಮತ್ತು ಜಾನಪದ ಮೇಳ',
     localTag: 'ಸುವರ್ಣ ವಿಧಾನಸೌಧ · State Heritage Showcase',
@@ -703,6 +716,7 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'belagavi-fort-kille-lake-walk',
+    crazeScore: 60,
     title: 'Kamal Basadi & Kille Lake Heritage Evening',
     titleKn: 'ಕಮಲ ಬಸದಿ ಮತ್ತು ಕಿಲ್ಲೆ ಕೆರೆ ಪಾರಂಪರಿಕ ಸಂಜೆ',
     localTag: 'ಬೆಳಗಾವಿ ಕೋಟೆ · 12th Century Architecture Walk',
@@ -765,6 +779,7 @@ export const INITIAL_EVENTS = [
   },
   {
     id: 'rajhansgad-hilltop-utsav',
+    crazeScore: 68,
     title: 'Rajhansgad Fort Sunrise Trek & Yellur Gram Mela',
     titleKn: 'ರಾಜಹಂಸಗಡ ಕೋಟೆ ಸೂರ್ಯೋದಯ ಚಾರಣ ಮತ್ತು ಯಳ್ಳೂರು ಗ್ರಾಮ ಮೇಳ',
     localTag: 'ರಾಜಹಂಸಗಡ ಕೋಟೆ · Hilltop Heritage Fair',
@@ -822,6 +837,341 @@ export const INITIAL_EVENTS = [
         'Panoramic drone sweep of Yellur valley',
         'Inside the ancient fort stepwell',
         'Traditional dhol & powada performance'
+      ]
+    }
+  },
+  {
+    id: 'shiv-jayanti-belagavi-2026',
+    crazeScore: 96,
+    crazeBadge: 'Mega Procession',
+    title: 'Chhatrapati Shivaji Maharaj Jayanti Shobha Yatra',
+    titleKn: 'ಛತ್ರಪತಿ ಶಿವಾಜಿ ಮಹಾರಾಜ ಜಯಂತಿ ಶೋಭಾ ಯಾತ್ರೆ',
+    localTag: 'ಶಿವಾಜಿ ಜಯಂತಿ · ಸಂಭಾಜಿ ಚೌಕ್ – ಕಿರ್ಲೋಸ್ಕರ್ ರೋಡ್',
+    category: 'Traditional Processions',
+    status: 'Completed',
+    featured: true,
+    dateLabel: 'Feb 19, 2026',
+    startDateISO: '2026-02-19',
+    endDateISO: '2026-02-19',
+    startTime: '16:00',
+    endTime: '23:30',
+    timings: '04:00 PM – 11:30 PM',
+    neighborhood: 'Channamma Circle – Kirloskar Road – Shahapur',
+    venueName: 'Dharmaveer Sambhaji Chowk to Shahapur Shivaji Garden',
+    exactCrowdLocation:
+      'Dharmaveer Sambhaji Chowk -> Channamma Circle -> Kirloskar Road -> Ramdev Galli -> Shahapur, Belagavi',
+    coordinates: { lat: 15.8597, lng: 74.5131 },
+    zoneId: 'zone-kirloskar',
+    crowdLevel: 'Extreme',
+    expectedAttendance: '1,20,000+ devotees, dhol-tasha pathaks & spectators',
+    entryFee: 'Free Public Access',
+    organizer: 'Madhyavarti Shiv Jayanti Utsav Mahamandal, Belagavi',
+    viewingTips: [
+      'Peak dhol-tasha salute and saffron flag arch happens near Dharmaveer Sambhaji Chowk and Kirloskar Road between 6:30 PM and 9:30 PM.',
+      'Arrive before 5:00 PM for elevated viewing spots near Maruti Galli & Ramdev Galli corners.'
+    ],
+    parkingInfo:
+      'Complete vehicle closure along Kirloskar Road, College Road, and Ramdev Galli from 3:30 PM onward. Park near Sardar Ground outer bays, Tilakwadi 1st Gate, or Old PB Road.',
+    summary:
+      "Belagavi's thunderous grand street procession featuring 50+ live dhol-tasha pathaks, lezim troupes, historical tableaux, and saffron-lit floats marching from Dharmaveer Sambhaji Chowk through Kirloskar Road and Shahapur.",
+    summaryKn:
+      'ಧರ್ಮವೀರ ಸಂಭಾಜಿ ಚೌಕ್‌ನಿಂದ ಕಿರ್ಲೋಸ್ಕರ್ ರೋಡ್ ಮತ್ತು ಶಹಾಪುರದವರೆಗೆ 50ಕ್ಕೂ ಹೆಚ್ಚು ಡೋಲ್-ತಾಶಾ ಪಥಕ್‌ಗಳು, ಲೇಜಿಮ್ ತಂಡಗಳು, ಐತಿಹಾಸಿಕ ರೂಪಕಗಳು ಮತ್ತು ಕೇಸರಿ ದೀಪಾಲಂಕಾರದ ರಥಗಳೊಂದಿಗೆ ನಡೆಯುವ ಬೆಳಗಾವಿಯ ಭವ್ಯ ಶಿವಾಜಿ ಜಯಂತಿ ಮೆರವಣಿಗೆ.',
+    schedule: [
+      { time: '4:00 PM', title: 'Palkhi Puja & Saffron Flag Procession Assembly', spot: 'Dharmaveer Sambhaji Chowk' },
+      { time: '6:00 PM', title: '50+ Dhol-Tasha & Lezim Pathak Salute', spot: 'Kirloskar Road Junction' },
+      { time: '8:15 PM', title: 'Grand Historical Tableaux & Illuminated Chariots', spot: 'Ramdev Galli – Hutatma Chowk' },
+      { time: '10:30 PM', title: 'Concluding Maha Aarti & Floral Shower', spot: 'Nath Pai Circle, Shahapur' }
+    ],
+    processionRoute: [
+      { stop: 'Dharmaveer Sambhaji Chowk', eta: '4:00 PM' },
+      { stop: 'Rani Chennamma Circle', eta: '5:30 PM' },
+      { stop: 'Kirloskar Road & Ramdev Galli', eta: '7:45 PM' },
+      { stop: 'Nath Pai Circle, Shahapur', eta: '10:30 PM' }
+    ],
+    coverImage: '/images/events/ganesh-yatra.jpg',
+    gallery: [
+      {
+        url: '/images/events/ganesh-yatra.jpg',
+        caption: 'Illuminated Shiv Jayanti Shobha Yatra & dhol-tasha pathaks along Kirloskar Road'
+      },
+      {
+        url: '/images/events/karnataka-rajyotsava.jpg',
+        caption: 'Midnight & evening crowd surge near Rani Chennamma Circle'
+      }
+    ],
+    videoReel: {
+      title: 'Shiv Jayanti 50+ Dhol-Tasha & Saffron Parade Reel',
+      duration: '02:20',
+      thumbnailUrl: '/images/events/ganesh-yatra.jpg',
+      highlights: [
+        'Thunderous dhol-tasha salute at Sambhaji Chowk',
+        'Historical Maratha tableaux & lezim troupes',
+        'Illuminated procession stretch through Shahapur'
+      ]
+    }
+  },
+  {
+    id: 'belagavi-holi-rangpanchami-2026',
+    crazeScore: 92,
+    crazeBadge: 'Street Craze',
+    title: 'Belagavi Holi & Rang Panchami Rain-Dance Bash',
+    titleKn: 'ಬೆಳಗಾವಿ ಹೋಳಿ ಮತ್ತು ರಂಗಪಂಚಮಿ ಬಣ್ಣದ ಸಂಭ್ರಮ',
+    localTag: 'ರಂಗಪಂಚಮಿ · ಶಹಾಪುರ ಮತ್ತು ತಿಲಕವಾಡಿ',
+    category: 'Public Festivals',
+    status: 'Completed',
+    featured: true,
+    dateLabel: 'Mar 03, 2026',
+    startDateISO: '2026-03-03',
+    endDateISO: '2026-03-03',
+    startTime: '09:00',
+    endTime: '16:00',
+    timings: '09:00 AM – 04:00 PM',
+    neighborhood: 'Shahapur, Tilakwadi & Club Road',
+    venueName: 'Shahapur Nath Pai Circle, Vadgaon & Tilakwadi Grounds',
+    exactCrowdLocation:
+      'Nath Pai Circle (Shahapur), Vadgaon Main Road & Tilakwadi 1st Gate Rain-Dance Zones, Belagavi',
+    coordinates: { lat: 15.8435, lng: 74.5152 },
+    zoneId: 'zone-shahapur',
+    crowdLevel: 'Very High',
+    expectedAttendance: '55,000+ youth & neighborhood groups',
+    entryFee: 'Free Street Celebration (Paid Club Rain-Dance Arenas)',
+    organizer: 'Belagavi Youth Mandals & Rang Panchami Samitis',
+    viewingTips: [
+      'Peak street colour wave and rain-dance sets run between 10:30 AM and 2:00 PM.',
+      'Carry waterproof phone pouches and stick to organic herbal gulal zones.'
+    ],
+    parkingInfo:
+      'Heavy two-wheeler rally traffic around Shahapur, Khasbag, and Congress Road till 3:30 PM; park away from main circle junctions.',
+    summary:
+      'High-energy city-wide colour celebration with open-air DJ rain-dance stages, organic gulal clouds, youth bike rallies, and festive street food across Shahapur, Vadgaon, and Tilakwadi.',
+    summaryKn:
+      'ಶಹಾಪುರ, ವಡಗಾಂವ್ ಮತ್ತು ತಿಲಕವಾಡಿ ಪ್ರದೇಶಗಳಲ್ಲಿ ಓಪನ್-ಏರ್ ಡಿಜೆ ರೇನ್ ಡ್ಯಾನ್ಸ್ ವೇದಿಕೆಗಳು, ಸಾವಯವ ಗುಲಾಲ್, ಯುವ ಬೈಕ್ ರ‍್ಯಾಲಿ ಮತ್ತು ಹಬ್ಬದ ತಿನಿಸುಗಳೊಂದಿಗೆ ನಡೆಯುವ ಬೆಳಗಾವಿಯ ಭರ್ಜರಿ ಹೋಳಿ ಮತ್ತು ರಂಗಪಂಚಮಿ ಸಂಭ್ರಮ.',
+    schedule: [
+      { time: '9:00 AM', title: 'Traditional Holika Dahan Ash & Tilak Gathering', spot: 'Shahapur & Vadgaon Squares' },
+      { time: '10:30 AM', title: 'Open-Air DJ Rain-Dance & Organic Gulal Blast', spot: 'Tilakwadi & Club Road Zones' },
+      { time: '1:00 PM', title: 'Youth Dhol Beats & Community Thandai Stalls', spot: 'Nath Pai Circle, Shahapur' },
+      { time: '3:30 PM', title: 'Closing Colour Parade & Street Clean-Up', spot: 'Congress Road & Shahapur' }
+    ],
+    processionRoute: [
+      { stop: 'Vadgaon Main Circle', eta: '10:00 AM' },
+      { stop: 'Nath Pai Circle, Shahapur', eta: '11:45 AM' },
+      { stop: 'Tilakwadi 1st Gate', eta: '1:30 PM' }
+    ],
+    coverImage: '/images/events/navratri-garba.jpg',
+    gallery: [
+      {
+        url: '/images/events/navratri-garba.jpg',
+        caption: 'High-energy crowd & colour bash across Shahapur and Tilakwadi'
+      },
+      {
+        url: '/images/events/college-fest.jpg',
+        caption: 'Open-air DJ rain-dance stage & youth celebration'
+      }
+    ],
+    videoReel: {
+      title: 'Belagavi Rang Panchami Gulal & Rain-Dance Highlights',
+      duration: '01:50',
+      thumbnailUrl: '/images/events/navratri-garba.jpg',
+      highlights: [
+        'Colour bursts at Shahapur & Tilakwadi',
+        'Open-air DJ rain-dance arena',
+        'Festive thandai & street food stalls'
+      ]
+    }
+  },
+  {
+    id: 'deepavali-khade-bazar-2026',
+    crazeScore: 87,
+    crazeBadge: 'Festival of Lights',
+    title: 'Deepavali Akash Kandil & Khade Bazar Festive Night',
+    titleKn: 'ದೀಪಾವಳಿ ಆಕಾಶ ಕಂದೀಲು ಮತ್ತು ಖಡೆ ಬಜಾರ್ ಉತ್ಸವ ರಾತ್ರಿ',
+    localTag: 'ದೀಪಾವಳಿ · ಖಡೆ ಬಜಾರ್ ಮತ್ತು ಗಣಪತ್ ಗಲ್ಲಿ',
+    category: 'Public Festivals',
+    status: 'Completed',
+    featured: true,
+    dateLabel: 'Nov 08, 2026',
+    startDateISO: '2026-11-08',
+    endDateISO: '2026-11-08',
+    startTime: '17:30',
+    endTime: '23:00',
+    timings: '05:30 PM – 11:00 PM',
+    neighborhood: 'Khade Bazar & Ganpat Galli',
+    venueName: 'Khade Bazar, Ganpat Galli & Maruthi Galli Corridor',
+    exactCrowdLocation:
+      'Khade Bazar Main Stretch -> Ganpat Galli -> Maruthi Galli -> Kirloskar Road Archways, Belagavi',
+    coordinates: { lat: 15.8576, lng: 74.5158 },
+    zoneId: 'zone-ramdev-galli',
+    crowdLevel: 'Extreme',
+    expectedAttendance: '65,000+ families & festive shoppers',
+    entryFee: 'Free Public Access',
+    organizer: 'Belagavi Merchants Association & Heritage Galli Mandals',
+    viewingTips: [
+      'Walk from Maruthi Galli to Khade Bazar after 6:30 PM to see 20-foot handcrafted Akash Kandils lit overhead.',
+      'Sample freshly prepared chivda, chakli, besan laddu, and Belagavi Kunda from heritage sweet shops.'
+    ],
+    parkingInfo:
+      'Pedestrian-only market lanes from 5:00 PM to 11:00 PM; park at CBT outer lot or Bogavesh Road.',
+    summary:
+      "Belagavi's electric Deepavali night carnival where Khade Bazar, Ganpat Galli, and Maruthi Galli glow with giant handmade Akash Kandils, fireworks, and late-night festive faral & sweet stalls.",
+    summaryKn:
+      'ಖಡೆ ಬಜಾರ್, ಗಣಪತ್ ಗಲ್ಲಿ ಮತ್ತು ಮಾರುತಿ ಗಲ್ಲಿಗಳು ಬೃಹತ್ ಕೈಯಿಂದ ತಯಾರಿಸಿದ ಆಕಾಶ ಕಂದೀಲುಗಳು, ಪಟಾಕಿ ಸಂಭ್ರಮ ಹಾಗೂ ರಾತ್ರಿ ತಡವಾಗುವವರೆಗೂ ತೆರೆದಿರುವ ಸಿಹಿತಿಂಡಿ ಮತ್ತು ಫರಾಳ ಮಳಿಗೆಗಳಿಂದ ಕಂಗೊಳಿಸುವ ದೀಪಾವಳಿ ಉತ್ಸವ.',
+    schedule: [
+      { time: '5:30 PM', title: 'Giant Akash Kandil Overhead Lighting Switch-On', spot: 'Khade Bazar & Ganpat Galli' },
+      { time: '7:00 PM', title: 'Lakshmi Puja Shopfront Illumination & Brass Band', spot: 'Maruthi Galli' },
+      { time: '8:30 PM', title: 'Festive Faral, Kunda & Lantern Bazaar Peak', spot: 'Khade Bazar Main Road' },
+      { time: '10:00 PM', title: 'Sky Fireworks & Community Deepotsav', spot: 'Ramdev Galli Junction' }
+    ],
+    coverImage: '/images/events/karnataka-rajyotsava.jpg',
+    gallery: [
+      {
+        url: '/images/events/karnataka-rajyotsava.jpg',
+        caption: 'Glowing Deepavali lanterns, fireworks & illuminated market streets'
+      },
+      {
+        url: '/images/events/vaccine-depot-mela.jpg',
+        caption: 'Traditional faral, sweets & artisan lantern stalls'
+      }
+    ],
+    videoReel: {
+      title: 'Khade Bazar & Ganpat Galli Deepavali Lights Walk',
+      duration: '01:58',
+      thumbnailUrl: '/images/events/karnataka-rajyotsava.jpg',
+      highlights: [
+        'Handcrafted overhead Akash Kandil canopies',
+        'Maruthi Galli illuminated heritage shopfronts',
+        'Late-night Belagavi faral & sweet bazaar'
+      ]
+    }
+  },
+  {
+    id: 'camp-christmas-nye-2026',
+    crazeScore: 89,
+    crazeBadge: 'Upcoming Craze',
+    title: "Camp Christmas Carnival & New Year's Eve Street Bash",
+    titleKn: 'ಕ್ಯಾಂಪ್ ಕ್ರಿಸ್‌ಮಸ್ ಕಾರ್ನಿವಲ್ ಮತ್ತು ಹೊಸ ವರ್ಷದ ಮುನ್ನಾದಿನದ ಸಂಭ್ರಮ',
+    localTag: 'ಕ್ಯಾಂಪ್ ಕ್ರಿಸ್‌ಮಸ್ ಮತ್ತು NYE · ಕ್ಲಬ್ ರೋಡ್',
+    category: 'Public Festivals',
+    status: 'Upcoming',
+    featured: true,
+    dateLabel: 'Dec 25 - Dec 31, 2026',
+    startDateISO: '2026-12-25',
+    endDateISO: '2026-12-31',
+    startTime: '18:00',
+    endTime: '23:59',
+    timings: '06:00 PM – 12:30 AM',
+    neighborhood: 'Camp & Club Road',
+    venueName: 'St. Mary’s / Camp Church Precinct & Club Road Boulevard',
+    exactCrowdLocation:
+      'Belagavi Camp Church Road, High Street Bakery Lane & Club Road NYE Countdown Zone, Belagavi',
+    coordinates: { lat: 15.8642, lng: 74.5029 },
+    zoneId: 'zone-fort',
+    crowdLevel: 'Very High',
+    expectedAttendance: '45,000+ families, carolers & NYE revelers',
+    entryFee: 'Free Street Carnival (Ticketed Club NYE Lounges)',
+    organizer: 'Belagavi Camp Parish Guilds & Club Road Festive Collective',
+    viewingTips: [
+      'Visit Camp lanes between Dec 25–28 evenings for giant illuminated stars, cribs, and plum cake bakeries.',
+      'On Dec 31, reach Club Road by 9:30 PM before barricades turn the stretch into a pedestrian countdown boulevard.'
+    ],
+    parkingInfo:
+      'One-way loop along Camp High Street on Dec 25 and Dec 31 evenings; use designated parking near Fort Lake side bays or Bogarves.',
+    summary:
+      "Heritage churches in Camp light up with giant stars, nativity cribs, and midnight carol parades, building up to Belagavi's biggest New Year's Eve music, fireworks, and street countdown along Club Road.",
+    summaryKn:
+      'ಕ್ಯಾಂಪ್ ಪ್ರದೇಶದ ಪಾರಂಪರಿಕ ಚರ್ಚ್‌ಗಳು ಬೃಹತ್ ನಕ್ಷತ್ರ ದೀಪಗಳು, ಕ್ರಿಬ್ ಪ್ರದರ್ಶನ ಮತ್ತು ಕ್ಯಾರಲ್ ಪರೇಡ್‌ಗಳಿಂದ ಕಂಗೊಳಿಸಿ, ಡಿಸೆಂಬರ್ 31ರಂದು ಕ್ಲಬ್ ರೋಡ್‌ನಲ್ಲಿ ಸಂಗೀತ, ಪಟಾಕಿ ಮತ್ತು ಹೊಸ ವರ್ಷದ ಕೌಂಟ್‌ಡೌನ್‌ನೊಂದಿಗೆ ಸಂಭ್ರಮಿಸುವ ಉತ್ಸವ.',
+    schedule: [
+      { time: '6:00 PM', title: 'Giant Star Illumination & Nativity Crib Trail', spot: 'Camp Church Precinct' },
+      { time: '8:00 PM', title: 'Candlelight Carol Parade & Brass Choir', spot: 'Camp High Street' },
+      { time: '10:30 PM', title: 'Live Band & DJ Countdown Stage (Dec 31)', spot: 'Club Road Boulevard' },
+      { time: '12:00 AM', title: "Midnight New Year's Eve Skyshots & Countdown", spot: 'Club Road & Camp Junction' }
+    ],
+    processionRoute: [
+      { stop: 'St. Mary’s Church, Camp', eta: '7:30 PM' },
+      { stop: 'Camp Market & Bakery Lane', eta: '8:45 PM' },
+      { stop: 'Club Road Countdown Square', eta: '11:30 PM' }
+    ],
+    coverImage: '/images/events/suvarna-soudha.jpg',
+    gallery: [
+      {
+        url: '/images/events/suvarna-soudha.jpg',
+        caption: 'Illuminated heritage avenues & winter festive skyshots in Camp'
+      },
+      {
+        url: '/images/events/college-fest.jpg',
+        caption: 'New Year Eve live music & countdown crowd along Club Road'
+      }
+    ],
+    videoReel: {
+      title: 'Camp Christmas Cribs to Club Road NYE Countdown',
+      duration: '02:10',
+      thumbnailUrl: '/images/events/suvarna-soudha.jpg',
+      highlights: [
+        'Illuminated heritage churches & nativity cribs in Camp',
+        'Plum cake & warm winter bakery trail',
+        'Dec 31 midnight fireworks & Club Road countdown'
+      ]
+    }
+  },
+  {
+    id: 'makar-sankranti-kite-2027',
+    crazeScore: 79,
+    crazeBadge: 'Sky Carnival',
+    title: 'Makar Sankranti & Tilgul Kite Festival',
+    titleKn: 'ಮಕರ ಸಂಕ್ರಾಂತಿ ಮತ್ತು ತಿಲಗುಳ ಗಾಳಿಪಟ ಉತ್ಸವ',
+    localTag: 'ಸಂಕ್ರಾಂತಿ ಗಾಳಿಪಟ · ವ್ಯಾಕ್ಸಿನ್ ಡಿಪೋ ಮೈದಾನ',
+    category: 'Public Festivals',
+    status: 'Upcoming',
+    featured: false,
+    dateLabel: 'Jan 14, 2027',
+    startDateISO: '2027-01-14',
+    endDateISO: '2027-01-14',
+    startTime: '10:00',
+    endTime: '18:30',
+    timings: '10:00 AM – 06:30 PM',
+    neighborhood: 'Vaccine Depot Ground, Tilakwadi',
+    venueName: 'Vaccine Depot Open Meadow, Tilakwadi',
+    exactCrowdLocation: 'Vaccine Depot Ground Western & Central Meadow, Tilakwadi, Belagavi',
+    coordinates: { lat: 15.8391, lng: 74.5054 },
+    zoneId: 'zone-tilakwadi',
+    crowdLevel: 'High',
+    expectedAttendance: '20,000+ kite flyers & families',
+    entryFee: 'Free Public Access (Cotton-Thread Kite Kits Available)',
+    organizer: 'Tilakwadi Kite Flyers Club & Belagavi Cultural Forum',
+    viewingTips: [
+      'Best thermal wind for giant designer kites picks up between 2:30 PM and 5:30 PM.',
+      'Strict cotton-thread (no Chinese manja) policy enforced inside Vaccine Depot meadow.'
+    ],
+    parkingInfo:
+      'Two-wheeler and car parking inside Vaccine Depot Congress Road side bays.',
+    summary:
+      'Mass kite-flying battles, rooftop DJs, haldi-kumkum gatherings, and traditional tilgul-laddu celebrations filling the skies over Vaccine Depot Ground and Tilakwadi.',
+    summaryKn:
+      'ವ್ಯಾಕ್ಸಿನ್ ಡಿಪೋ ಮೈದಾನ ಮತ್ತು ತಿಲಕವಾಡಿ ಆಕಾಶದಲ್ಲಿ ಬಣ್ಣಬಣ್ಣದ ಗಾಳಿಪಟಗಳ ಹಾರಾಟ, ಸಂಗೀತ, ಹಳದಿ-ಕುಂಕುಮ ಕೂಟ ಹಾಗೂ ಸಾಂಪ್ರದಾಯಿಕ ಎಳ್ಳು-ಬೆಲ್ಲ ಮತ್ತು ತಿಲಗುಳ ಲಡ್ಡು ಸಂಭ್ರಮ.',
+    schedule: [
+      { time: '10:00 AM', title: 'Sankranti Tilgul Welcome & Kite Kit Distribution', spot: 'Vaccine Depot Entrance' },
+      { time: '12:30 PM', title: 'Haldi-Kumkum & Ellu-Bella Cultural Exchange', spot: 'Banyan Pavilion' },
+      { time: '3:00 PM', title: 'Pro Kite Battles & Giant Designer Sky Flyers', spot: 'Central Meadow' },
+      { time: '5:30 PM', title: 'Sunset LED Kite Show & Folk Music', spot: 'Tilakwadi Meadow Stage' }
+    ],
+    coverImage: '/images/events/vaccine-depot-mela.jpg',
+    gallery: [
+      {
+        url: '/images/events/vaccine-depot-mela.jpg',
+        caption: 'Colourful Sankranti kites & family picnic lawns at Vaccine Depot'
+      },
+      {
+        url: '/images/events/rajhansgad-trek.jpg',
+        caption: 'Crisp January winter skies over Belagavi'
+      }
+    ],
+    videoReel: {
+      title: 'Vaccine Depot Sankranti Sky Carnival Reel',
+      duration: '01:42',
+      thumbnailUrl: '/images/events/vaccine-depot-mela.jpg',
+      highlights: [
+        'Hundreds of kites filling Tilakwadi sky',
+        'Traditional tilgul & ellu-bella stalls',
+        'Sunset LED kite showcase'
       ]
     }
   }

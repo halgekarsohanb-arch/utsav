@@ -34,6 +34,10 @@ export function EventCard({
   const secondaryTitle = lang === 'kn' ? event.title : event.titleKn || event.localTag;
   const displaySummary = lang === 'kn' ? event.summaryKn || event.summary : event.summary;
   const fallbackUrl = getCategoryFallbackImage(event.category);
+  const isHighCraze = Number(event.crazeScore) >= 85;
+  const crazeLabel = event.crazeBadge
+    ? t.crazeBadges?.[event.crazeBadge] || event.crazeBadge
+    : null;
 
   return (
     <article
@@ -253,62 +257,88 @@ export function EventCard({
           flex: 1
         }}
       >
-        {/* Bilingual Title Block + Rating Pill */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
-            marginBottom: 4
-          }}
-        >
+        {/* High-Craze Pill + Rating Pill Row */}
+        {(isHighCraze || (reviewSummary && reviewSummary.count > 0)) && (
           <div
             style={{
-              fontSize: '0.76rem',
-              fontWeight: 600,
-              color: 'var(--brand-violet-600)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              minWidth: 0,
-              flex: 1
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              marginBottom: 6,
+              flexWrap: 'wrap'
             }}
-            title={secondaryTitle}
           >
-            {secondaryTitle}
-          </div>
-
-          {reviewSummary && reviewSummary.count > 0 && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(event, 'reviews');
-              }}
-              aria-label={`View ${reviewSummary.count} reviews for ${primaryTitle}`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '2px 8px',
-                borderRadius: '9999px',
-                border: '1px solid rgba(245, 158, 11, 0.4)',
-                background: 'var(--accent-amber-soft)',
-                color: 'var(--text-primary)',
-                fontSize: '0.73rem',
-                fontWeight: 700,
-                flexShrink: 0,
-                whiteSpace: 'nowrap'
-              }}
-            >
-              <Star size={11} fill="#F59E0B" color="#F59E0B" />
-              <span>{reviewSummary.average.toFixed(1)}</span>
-              <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
-                ({reviewSummary.count})
+            {isHighCraze ? (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '3px 9px',
+                  borderRadius: '9999px',
+                  background: 'linear-gradient(135deg, rgba(232, 69, 166, 0.18), rgba(245, 158, 11, 0.2))',
+                  border: '1px solid rgba(232, 69, 166, 0.42)',
+                  color: '#E845A6',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.01em'
+                }}
+              >
+                <span aria-hidden="true">🔥</span>
+                <span>{crazeLabel || 'High Craze'}</span>
               </span>
-            </button>
-          )}
+            ) : (
+              <span />
+            )}
+
+            {reviewSummary && reviewSummary.count > 0 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(event, 'reviews');
+                }}
+                aria-label={`View ${reviewSummary.count} reviews for ${primaryTitle}`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  border: '1px solid rgba(245, 158, 11, 0.4)',
+                  background: 'var(--accent-amber-soft)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.73rem',
+                  fontWeight: 700,
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                <Star size={11} fill="#F59E0B" color="#F59E0B" />
+                <span>{reviewSummary.average.toFixed(1)}</span>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
+                  ({reviewSummary.count})
+                </span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Bilingual Title Block */}
+        <div
+          style={{
+            fontSize: '0.76rem',
+            fontWeight: 600,
+            color: 'var(--brand-violet-600)',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            marginBottom: 4
+          }}
+          title={secondaryTitle}
+        >
+          {secondaryTitle}
         </div>
 
         <h3

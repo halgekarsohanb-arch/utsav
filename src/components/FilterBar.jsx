@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarCheck2, History, Layers, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { ArrowUpDown, CalendarCheck2, History, Layers, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { CATEGORIES, NEIGHBORHOODS } from '../data/belagaviEvents';
 
 export function FilterBar({
@@ -11,6 +11,8 @@ export function FilterBar({
   onNeighborhoodChange,
   selectedStatus,
   onStatusChange,
+  sortBy = 'craze',
+  onSortChange,
   statusCounts = { all: 0, active: 0, upcoming: 0, completed: 0 },
   resultCount,
   onResetFilters,
@@ -20,7 +22,8 @@ export function FilterBar({
     searchQuery.trim() !== '' ||
     selectedCategory !== 'all' ||
     selectedNeighborhood !== 'All Areas' ||
-    selectedStatus !== 'active';
+    selectedStatus !== 'active' ||
+    sortBy !== 'craze';
 
   const statusTabs = [
     {
@@ -172,11 +175,11 @@ export function FilterBar({
         )}
       </div>
 
-      {/* Search & Neighborhood Row */}
+      {/* Search, Neighborhood & Sort Row */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
           gap: 12
         }}
       >
@@ -242,6 +245,40 @@ export function FilterBar({
                 {area === 'All Areas' ? t.allAreas : area}
               </option>
             ))}
+          </select>
+        </div>
+
+        <div style={{ position: 'relative' }}>
+          <ArrowUpDown
+            size={15}
+            style={{
+              position: 'absolute',
+              left: 14,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--brand-violet-600)',
+              pointerEvents: 'none'
+            }}
+          />
+          <select
+            value={sortBy}
+            onChange={(e) => onSortChange?.(e.target.value)}
+            aria-label="Sort Belagavi events"
+            style={{
+              width: '100%',
+              padding: '11px 14px 11px 38px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-page)',
+              color: 'var(--text-primary)',
+              fontSize: '0.9rem',
+              fontWeight: 600,
+              fontFamily: 'inherit'
+            }}
+          >
+            <option value="craze">{t.sortOptions?.craze || 'Highest Craze First'}</option>
+            <option value="upcoming">{t.sortOptions?.upcoming || 'Upcoming First'}</option>
+            <option value="calendar">{t.sortOptions?.calendar || 'Calendar Order'}</option>
           </select>
         </div>
       </div>

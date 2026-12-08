@@ -255,6 +255,7 @@ export function getCrowdBadgeStyle(level) {
   const normalized = normalizeCrowdLevel(level);
   switch (normalized) {
     case 'Peak Surge':
+    case 'Extreme':
       return {
         bg: 'var(--accent-magenta-soft)',
         color: '#c81e7c',
@@ -262,6 +263,8 @@ export function getCrowdBadgeStyle(level) {
         hex: '#E845A6'
       };
     case 'High Crowd':
+    case 'Very High':
+    case 'High':
       return {
         bg: 'var(--accent-amber-soft)',
         color: '#b45309',

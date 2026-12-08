@@ -221,22 +221,45 @@ export function HeroSection({
                     alignItems: 'center'
                   }}
                 >
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '5px 11px',
-                      borderRadius: '9999px',
-                      background: 'rgba(232, 69, 166, 0.92)',
-                      color: '#FFFFFF',
-                      fontSize: '0.75rem',
-                      fontWeight: 700
-                    }}
-                  >
-                    <Sparkles size={13} />
-                    {t.spotlightLabel} · {t.statuses[current.dynamicStatus] || current.dynamicStatus}
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '5px 11px',
+                        borderRadius: '9999px',
+                        background: 'rgba(232, 69, 166, 0.92)',
+                        color: '#FFFFFF',
+                        fontSize: '0.75rem',
+                        fontWeight: 700
+                      }}
+                    >
+                      <Sparkles size={13} />
+                      {t.spotlightLabel} · {t.statuses[current.dynamicStatus] || current.dynamicStatus}
+                      {current.countdownLabel ? ` · ${current.countdownLabel}` : ''}
+                    </span>
+
+                    {Number(current.crazeScore) >= 85 && current.crazeBadge && (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          padding: '5px 10px',
+                          borderRadius: '9999px',
+                          background: 'rgba(22, 9, 49, 0.84)',
+                          border: '1px solid rgba(255, 209, 102, 0.5)',
+                          color: '#FFD166',
+                          fontSize: '0.73rem',
+                          fontWeight: 800
+                        }}
+                      >
+                        <span aria-hidden="true">🔥</span>
+                        {t.crazeBadges?.[current.crazeBadge] || current.crazeBadge}
+                      </span>
+                    )}
+                  </div>
 
                   <button
                     type="button"
