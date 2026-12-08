@@ -56,8 +56,8 @@ export const FireworkCanvas = forwardRef(function FireworkCanvas(_, ref) {
       const mainStyle = primaryStyle || (Math.random() > 0.42 ? 'cyan' : 'magenta');
       const companionStyle = mainStyle === 'cyan' ? 'magenta' : 'cyan';
 
-      const mainRadius = isMobile ? randomRange(52, 74) : randomRange(76, 118);
-      const companionRadius = mainRadius * randomRange(0.76, 0.92);
+      const mainRadius = isMobile ? randomRange(52, 74) : randomRange(78, 114);
+      const companionRadius = mainRadius * randomRange(0.76, 0.9);
 
       bursts.push(
         createZetaBurst({
@@ -66,43 +66,53 @@ export const FireworkCanvas = forwardRef(function FireworkCanvas(_, ref) {
           maxRadius: mainRadius,
           styleKey: mainStyle,
           delayMs: 0,
-          durationMs: 1450
+          durationMs: 960
         })
       );
 
-      // Offset companion burst like the Zeta cyan + upper-right magenta composition
-      const offsetX = mainStyle === 'cyan' ? randomRange(28, 52) : randomRange(-50, -24);
-      const offsetY = mainStyle === 'cyan' ? randomRange(-36, -16) : randomRange(16, 36);
+      const offsetX = mainStyle === 'cyan' ? randomRange(26, 48) : randomRange(-46, -24);
+      const offsetY = mainStyle === 'cyan' ? randomRange(-34, -14) : randomRange(14, 34);
       bursts.push(
         createZetaBurst({
           x: Math.max(36, Math.min(width - 36, x + offsetX)),
           y: Math.max(36, Math.min(height - 36, y + offsetY)),
           maxRadius: companionRadius,
           styleKey: companionStyle,
-          delayMs: 180,
-          durationMs: 1450
+          delayMs: 160,
+          durationMs: 960
         })
       );
     }
 
-    function launchRocket(biasRight = true) {
+    function launchRocket() {
       if (width < 40 || height < 40) return;
 
-      const x = biasRight
-        ? randomRange(width * 0.48, width * 0.93)
-        : randomRange(width * 0.08, width * 0.42);
-      const targetX = Math.min(width - 36, Math.max(36, x + randomRange(-34, 34)));
-      const targetY = randomRange(height * 0.16, height * 0.62);
+      // Target open sky zones across upper hero, center gap, and right margin
+      const zoneRoll = Math.random();
+      let targetX;
+      let targetY;
+      if (zoneRoll < 0.4) {
+        targetX = randomRange(width * 0.44, width * 0.62);
+        targetY = randomRange(height * 0.12, height * 0.42);
+      } else if (zoneRoll < 0.78) {
+        targetX = randomRange(width * 0.68, width * 0.95);
+        targetY = randomRange(height * 0.1, height * 0.36);
+      } else {
+        targetX = randomRange(width * 0.12, width * 0.42);
+        targetY = randomRange(height * 0.1, height * 0.28);
+      }
+
+      const startX = Math.max(24, Math.min(width - 24, targetX + randomRange(-28, 28)));
       const startY = height + 8;
       const styleKey = Math.random() > 0.42 ? 'cyan' : 'magenta';
 
-      const frames = randomRange(24, 36);
+      const frames = randomRange(20, 28);
       const gravity = 0.055;
-      const vx = (targetX - x) / frames;
+      const vx = (targetX - startX) / frames;
       const vy = (targetY - startY - 0.5 * gravity * frames * frames) / frames;
 
       rockets.push({
-        x,
+        x: startX,
         y: startY,
         vx,
         vy,
@@ -119,15 +129,13 @@ export const FireworkCanvas = forwardRef(function FireworkCanvas(_, ref) {
       const dt = dtMs / 16.667;
       lastTime = now;
 
-      if (!isPaused && now >= nextLaunchAt && rockets.length < 3) {
-        const biasRight = Math.random() < 0.8;
-        launchRocket(biasRight);
-        nextLaunchAt = now + randomRange(850, 1450);
+      if (!isPaused && now >= nextLaunchAt && rockets.length < 2 && bursts.length < 4) {
+        launchRocket();
+        nextLaunchAt = now + randomRange(1150, 1700);
       }
 
       ctx.clearRect(0, 0, width, height);
 
-      // Update & draw ascending skyshots
       for (let i = rockets.length - 1; i >= 0; i -= 1) {
         const r = rockets[i];
         r.trail.push({ x: r.x, y: r.y });
@@ -145,13 +153,13 @@ export const FireworkCanvas = forwardRef(function FireworkCanvas(_, ref) {
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = hexToRgba(r.color, ratio * 0.72);
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = hexToRgba(r.color, ratio * 0.78);
+          ctx.lineWidth = 2.1;
           ctx.stroke();
         }
 
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.arc(r.x, r.y, 2.3, 0, Math.PI * 2);
         ctx.fillStyle = '#FFFFFF';
         ctx.fill();
 
@@ -161,9 +169,8 @@ export const FireworkCanvas = forwardRef(function FireworkCanvas(_, ref) {
         }
       }
 
-      // Draw crisp Zeta-style radial starbursts
       for (let i = bursts.length - 1; i >= 0; i -= 1) {
-        const alive = drawZetaBurst(ctx, bursts[i], dtMs, 0.92);
+        const alive = drawZetaBurst(ctx, bursts[i], dtMs, 0.95);
         if (!alive) {
           bursts.splice(i, 1);
         }
@@ -190,11 +197,10 @@ export const FireworkCanvas = forwardRef(function FireworkCanvas(_, ref) {
     }
     document.addEventListener('visibilitychange', handleVisibility);
 
-    // Immediate opening Zeta-style paired bursts on load
     if (width > 0 && height > 0) {
-      spawnPairedBurst(width * 0.76, height * 0.34, 'cyan');
+      spawnPairedBurst(width * 0.54, height * 0.26, 'cyan');
     }
-    nextLaunchAt = performance.now() + 650;
+    nextLaunchAt = performance.now() + 900;
     rafId = window.requestAnimationFrame(updateAndDraw);
 
     return () => {

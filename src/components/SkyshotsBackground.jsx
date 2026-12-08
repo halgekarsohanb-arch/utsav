@@ -5,6 +5,7 @@ import { createZetaBurst, drawZetaBurst, hexToRgba, ZETA_BURST_STYLES } from '..
  * Crisp geometric Zeta-style radial starburst skyshots:
  * - Ascending skyshot rocket trail
  * - Paired cyan (chunky) & magenta (fine) geometric radial ray bursts
+ *   that shoot outward, streak to their tips, and disappear cleanly.
  */
 export function SkyshotsBackground({
   variant = 'hero',
@@ -48,10 +49,10 @@ export function SkyshotsBackground({
     const pickTargetPoint = () => {
       const isMobile = width < 640;
       if (variant === 'hero') {
-        const minX = isMobile ? 0.62 : 0.56;
-        const spanX = isMobile ? 0.32 : 0.38;
-        const minY = isMobile ? 0.14 : 0.18;
-        const spanY = isMobile ? 0.34 : 0.54;
+        const minX = isMobile ? 0.62 : 0.52;
+        const spanX = isMobile ? 0.32 : 0.42;
+        const minY = isMobile ? 0.14 : 0.14;
+        const spanY = isMobile ? 0.34 : 0.45;
         return {
           x: width * (minX + Math.random() * spanX),
           y: height * (minY + Math.random() * spanY)
@@ -60,9 +61,9 @@ export function SkyshotsBackground({
       const onLeftMargin = Math.random() > 0.5;
       return {
         x: onLeftMargin
-          ? width * (0.04 + Math.random() * 0.14)
-          : width * (0.82 + Math.random() * 0.14),
-        y: height * (0.16 + Math.random() * 0.64)
+          ? width * (0.04 + Math.random() * 0.12)
+          : width * (0.84 + Math.random() * 0.12),
+        y: height * (0.16 + Math.random() * 0.6)
       };
     };
 
@@ -72,14 +73,14 @@ export function SkyshotsBackground({
         variant === 'hero'
           ? isMobile
             ? 48 + Math.random() * 26
-            : 72 + Math.random() * 44
+            : 74 + Math.random() * 40
           : isMobile
-            ? 38 + Math.random() * 20
-            : 54 + Math.random() * 34;
+            ? 36 + Math.random() * 18
+            : 52 + Math.random() * 30;
 
       const companionKey = styleKey === 'cyan' ? 'magenta' : 'cyan';
-      const offsetX = styleKey === 'cyan' ? 24 + Math.random() * 24 : -(24 + Math.random() * 24);
-      const offsetY = styleKey === 'cyan' ? -(14 + Math.random() * 18) : 14 + Math.random() * 18;
+      const offsetX = styleKey === 'cyan' ? 22 + Math.random() * 20 : -(22 + Math.random() * 20);
+      const offsetY = styleKey === 'cyan' ? -(14 + Math.random() * 16) : 14 + Math.random() * 16;
 
       bursts.push(
         createZetaBurst({
@@ -88,7 +89,7 @@ export function SkyshotsBackground({
           maxRadius: baseRadius,
           styleKey,
           delayMs: 0,
-          durationMs: 1400
+          durationMs: 950
         })
       );
 
@@ -98,16 +99,16 @@ export function SkyshotsBackground({
           y: y + offsetY,
           maxRadius: baseRadius * 0.84,
           styleKey: companionKey,
-          delayMs: 170,
-          durationMs: 1400
+          delayMs: 160,
+          durationMs: 950
         })
       );
     };
 
     const launchSkyshot = () => {
       const target = pickTargetPoint();
-      const startX = target.x + (Math.random() - 0.5) * 36;
-      const startY = variant === 'hero' ? height + 8 : target.y + 150;
+      const startX = target.x + (Math.random() - 0.5) * 32;
+      const startY = variant === 'hero' ? height + 8 : target.y + 160;
       const styleKey = Math.random() > 0.45 ? 'cyan' : 'magenta';
 
       rockets.push({
@@ -115,8 +116,8 @@ export function SkyshotsBackground({
         y: startY,
         targetX: target.x,
         targetY: target.y,
-        vx: (target.x - startX) / 24,
-        vy: (target.y - startY) / 24,
+        vx: (target.x - startX) / 20,
+        vy: (target.y - startY) / 20,
         styleKey,
         color: ZETA_BURST_STYLES[styleKey].primary,
         trail: []
@@ -126,27 +127,28 @@ export function SkyshotsBackground({
     resize();
     window.addEventListener('resize', resize);
 
-    if (variant === 'hero') {
-      const isMobile = width < 640;
-      spawnPaired(width * (isMobile ? 0.74 : 0.74), height * 0.34, 'cyan');
-    } else {
-      spawnPaired(width * 0.08, height * 0.32, 'cyan');
-      spawnPaired(width * 0.91, height * 0.48, 'magenta');
-    }
-
-    const maxOpacity = variant === 'hero' ? 0.9 : isNightTheme ? 0.48 : 0.36;
+    const maxOpacity = variant === 'hero' ? 0.92 : isNightTheme ? 0.5 : 0.38;
 
     if (prefersReduced) {
+      if (variant === 'hero') {
+        spawnPaired(width * 0.74, height * 0.3, 'cyan');
+      } else {
+        spawnPaired(width * 0.08, height * 0.32, 'cyan');
+        spawnPaired(width * 0.91, height * 0.48, 'magenta');
+      }
       bursts.forEach((b) => {
         b.delayMs = 0;
-        drawZetaBurst(ctx, b, b.durationMs * 0.36, maxOpacity);
+        drawZetaBurst(ctx, b, b.durationMs * 0.3, maxOpacity);
       });
       return () => window.removeEventListener('resize', resize);
     }
 
+    // Launch an initial rocket immediately so skyshots shoot up and burst right away
+    launchSkyshot();
+
     let lastTime = performance.now();
     let launchTimerMs = 0;
-    const launchIntervalMs = variant === 'hero' ? 950 : 1450;
+    const launchIntervalMs = variant === 'hero' ? 1250 : 1750;
 
     const tick = (now) => {
       const dtMs = Math.min(now - lastTime, 42);
@@ -156,7 +158,7 @@ export function SkyshotsBackground({
       ctx.clearRect(0, 0, width, height);
       launchTimerMs += dtMs;
 
-      if (launchTimerMs >= launchIntervalMs && rockets.length < 3) {
+      if (launchTimerMs >= launchIntervalMs && rockets.length < 2 && bursts.length < 4) {
         launchTimerMs = 0;
         launchSkyshot();
       }
@@ -173,17 +175,17 @@ export function SkyshotsBackground({
         for (let t = 0; t < r.trail.length - 1; t += 1) {
           const a = r.trail[t];
           const b = r.trail[t + 1];
-          const alpha = ((t + 1) / r.trail.length) * (variant === 'hero' ? 0.68 : 0.42);
+          const alpha = ((t + 1) / r.trail.length) * (variant === 'hero' ? 0.7 : 0.44);
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.strokeStyle = hexToRgba(r.color, alpha);
-          ctx.lineWidth = 1.75;
+          ctx.lineWidth = 1.8;
           ctx.stroke();
         }
 
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 2, 0, Math.PI * 2);
+        ctx.arc(r.x, r.y, 2.1, 0, Math.PI * 2);
         ctx.fillStyle = '#FFFFFF';
         ctx.fill();
 
