@@ -90,6 +90,22 @@ export const TRANSLATIONS = {
     overlapDesc: 'This event overlaps with another saved listing on your itinerary.',
     shareWhatsApp: 'Share Plan on WhatsApp',
     clearAll: 'Clear All',
+    statusTabs: {
+      all: 'All',
+      active: 'Upcoming & Live',
+      upcoming: 'Upcoming',
+      completed: 'Completed'
+    },
+    completedSectionTitle: 'Completed Events (Past Highlights)',
+    completedSectionSubtitle:
+      'Browse photos, procession routes, and community reviews from earlier Belagavi celebrations',
+    addToPlanBtn: 'Add to Plan',
+    plannerDateEventSingular: 'event',
+    plannerDateEventPlural: 'events',
+    plannerOverlapBadge: 'Overlap',
+    plannerNoteLabel: 'Arrival / Meetup Note',
+    plannerNotePlaceholder: 'e.g., Park at Vaccine Depot gate at 5 PM...',
+    plannerFooterHint: 'Grouped date-by-date · Saved locally',
     modalTabs: {
       overview: 'Location & Crowd',
       schedule: 'Schedule & Route',
@@ -221,6 +237,22 @@ export const TRANSLATIONS = {
     overlapDesc: 'ಈ ಕಾರ್ಯಕ್ರಮದ ಸಮಯವು ನಿಮ್ಮ ಯೋಜನೆಯಲ್ಲಿರುವ ಮತ್ತೊಂದು ಕಾರ್ಯಕ್ರಮದೊಂದಿಗೆ ಘರ್ಷಿಸುತ್ತದೆ.',
     shareWhatsApp: 'WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',
     clearAll: 'ಎಲ್ಲಾ ಅಳಿಸಿ',
+    statusTabs: {
+      all: 'ಎಲ್ಲಾ',
+      active: 'ಮುಂಬರುವ ಮತ್ತು ನೇರ',
+      upcoming: 'ಮುಂಬರುವ',
+      completed: 'ಮುಕ್ತಾಯಗೊಂಡ'
+    },
+    completedSectionTitle: 'ಮುಕ್ತಾಯಗೊಂಡ ಕಾರ್ಯಕ್ರಮಗಳು (ಹಿಂದಿನ ವಿಶೇಷತೆಗಳು)',
+    completedSectionSubtitle:
+      'ಹಿಂದಿನ ಬೆಳಗಾವಿ ಉತ್ಸವಗಳ ಛಾಯಾಚಿತ್ರಗಳು, ಮೆರವಣಿಗೆ ಮಾರ್ಗ ಮತ್ತು ವಿಮರ್ಶೆಗಳನ್ನು ನೋಡಿ',
+    addToPlanBtn: 'ಯೋಜನೆಗೆ ಸೇರಿಸಿ',
+    plannerDateEventSingular: 'ಕಾರ್ಯಕ್ರಮ',
+    plannerDateEventPlural: 'ಕಾರ್ಯಕ್ರಮಗಳು',
+    plannerOverlapBadge: 'ಸಮಯ ಘರ್ಷಣೆ',
+    plannerNoteLabel: 'ಆಗಮನ / ಭೇಟಿ ಟಿಪ್ಪಣಿ',
+    plannerNotePlaceholder: 'ಉದಾ., ಸಂಜೆ 5 ಗಂಟೆಗೆ ವ್ಯಾಕ್ಸಿನ್ ಡಿಪೋ ಗೇಟ್ ಬಳಿ ಪಾರ್ಕ್ ಮಾಡಿ...',
+    plannerFooterHint: 'ದಿನಾಂಕದ ಪ್ರಕಾರ ಜೋಡಿಸಲಾಗಿದೆ · ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಸಲಾಗಿದೆ',
     modalTabs: {
       overview: 'ಸ್ಥಳ ಮತ್ತು ಜನಸಂದಣಿ',
       schedule: 'ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಮಾರ್ಗ',

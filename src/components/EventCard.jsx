@@ -11,7 +11,7 @@ import {
   Users
 } from 'lucide-react';
 import { getCategoryFallbackImage } from '../data/belagaviEvents';
-import { getCrowdBadgeStyle } from '../utils/calendar';
+import { getCrowdBadgeStyle, getUpcomingCountdownLabel } from '../utils/calendar';
 
 export function EventCard({
   event,
@@ -27,6 +27,8 @@ export function EventCard({
   const dynamicStatus = event.dynamicStatus || event.status;
   const isLive = dynamicStatus === 'Live Now';
   const isCompleted = dynamicStatus === 'Completed';
+  const countdownLabel =
+    event.countdownLabel || getUpcomingCountdownLabel(event, lang);
 
   const primaryTitle = lang === 'kn' ? event.titleKn || event.title : event.title;
   const secondaryTitle = lang === 'kn' ? event.title : event.titleKn || event.localTag;
@@ -76,6 +78,7 @@ export function EventCard({
             width: '100%',
             height: '100%',
             objectFit: 'cover',
+            filter: isCompleted ? 'saturate(0.75) brightness(0.92)' : 'none',
             transition: 'transform 0.35s ease'
           }}
         />
@@ -100,28 +103,50 @@ export function EventCard({
             gap: 8
           }}
         >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '4px 10px',
-              borderRadius: '9999px',
-              fontSize: '0.73rem',
-              fontWeight: 700,
-              background: isLive
-                ? 'rgba(232, 69, 166, 0.94)'
-                : isCompleted
-                  ? 'rgba(30, 27, 46, 0.88)'
-                  : 'rgba(24, 12, 48, 0.84)',
-              color: isLive ? '#FFFFFF' : isCompleted ? '#CBD5E1' : '#1CE8D0',
-              border: '1px solid rgba(255,255,255,0.16)',
-              backdropFilter: 'blur(8px)'
-            }}
-          >
-            {isLive && <span className="live-dot" style={{ backgroundColor: '#FFFFFF' }} />}
-            {t.statuses[dynamicStatus] || dynamicStatus}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '4px 10px',
+                borderRadius: '9999px',
+                fontSize: '0.73rem',
+                fontWeight: 700,
+                background: isLive
+                  ? 'rgba(232, 69, 166, 0.94)'
+                  : isCompleted
+                    ? 'rgba(30, 27, 46, 0.88)'
+                    : 'rgba(24, 12, 48, 0.84)',
+                color: isLive ? '#FFFFFF' : isCompleted ? '#94A3B8' : '#1CE8D0',
+                border: isCompleted
+                  ? '1px solid rgba(148, 163, 184, 0.32)'
+                  : '1px solid rgba(255,255,255,0.16)',
+                backdropFilter: 'blur(8px)'
+              }}
+            >
+              {isLive && <span className="live-dot" style={{ backgroundColor: '#FFFFFF' }} />}
+              {t.statuses[dynamicStatus] || dynamicStatus}
+            </span>
+
+            {countdownLabel && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '4px 9px',
+                  borderRadius: '9999px',
+                  fontSize: '0.71rem',
+                  fontWeight: 700,
+                  background: 'rgba(28, 232, 208, 0.92)',
+                  color: '#170B32',
+                  boxShadow: '0 2px 10px rgba(28, 232, 208, 0.28)'
+                }}
+              >
+                {countdownLabel}
+              </span>
+            )}
+          </div>
 
           <button
             type="button"

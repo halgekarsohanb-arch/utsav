@@ -48,11 +48,14 @@ export function getEventTimeWindowMinutes(event) {
 
 /**
  * Dynamically calculates event status relative to the user's current local date/time.
- * Returns one of: 'Live Now' | 'This Weekend' | 'Upcoming' | 'Completed'
+ * Always resolves to: 'Live Now' | 'Upcoming' | 'Completed'
  */
 export function computeDynamicEventStatus(event, now = new Date()) {
   const startDate = parseLocalISODate(event.startDateISO);
-  if (!startDate) return event.status || 'Upcoming';
+  if (!startDate) {
+    if (event.status === 'Completed' || event.status === 'Live Now') return event.status;
+    return 'Upcoming';
+  }
 
   const endDate = parseLocalISODate(event.endDateISO || event.startDateISO) || startDate;
   const [startMin, endMin] = getEventTimeWindowMinutes(event);
@@ -76,33 +79,59 @@ export function computeDynamicEventStatus(event, now = new Date()) {
     return 'Completed';
   }
 
-  // If current date falls within [startDate, endDate] inclusive (and hasn't passed final end)
-  const todayStart = startOfLocalDay(now);
-  if (todayStart >= startDate && todayStart <= endDate) {
-    if (now >= eventStart || todayStart > startDate) {
-      return 'Live Now';
-    }
+  if (now >= eventStart) {
     return 'Live Now';
   }
 
-  // Check if event falls in the upcoming weekend window (next 7 days & touches Fri/Sat/Sun)
-  const diffDays = Math.ceil((startDate.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays >= 0 && diffDays <= 6) {
-    const startDow = startDate.getDay(); // 0=Sun, 5=Fri, 6=Sat
-    const endDow = endDate.getDay();
-    if (
-      startDow === 0 ||
-      startDow === 5 ||
-      startDow === 6 ||
-      endDow === 0 ||
-      endDow === 6 ||
-      diffDays <= 2
-    ) {
-      return 'This Weekend';
+  return 'Upcoming';
+}
+
+/**
+ * Returns a relative countdown label for Upcoming events ("Starts Today", "Tomorrow", "In X days").
+ */
+export function getUpcomingCountdownLabel(event, lang = 'en', now = new Date()) {
+  const status = event.dynamicStatus || computeDynamicEventStatus(event, now);
+  if (status !== 'Upcoming') return null;
+
+  const startDate = parseLocalISODate(event.startDateISO);
+  if (!startDate) return null;
+
+  const today = startOfLocalDay(now);
+  const diffDays = Math.round((startDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (diffDays <= 0) {
+    return lang === 'kn' ? 'ಇಂದು ಪ್ರಾರಂಭ' : 'Starts Today';
+  }
+  if (diffDays === 1) {
+    return lang === 'kn' ? 'ನಾಳೆ' : 'Tomorrow';
+  }
+  return lang === 'kn' ? `${diffDays} ದಿನಗಳಲ್ಲಿ` : `In ${diffDays} days`;
+}
+
+/**
+ * Groups sorted events chronologically by startDateISO for date-by-date UI and WhatsApp export.
+ */
+export function groupEventsByDate(sortedEvents, lang = 'en', now = new Date()) {
+  const groups = [];
+  const byKey = new Map();
+
+  for (const ev of sortedEvents) {
+    const key = ev.startDateISO || 'unscheduled';
+    if (!byKey.has(key)) {
+      const group = {
+        dateISO: key,
+        dateLabel: ev.startDateISO
+          ? formatHumanScheduleDate(ev.startDateISO, lang, now)
+          : ev.dateLabel || (lang === 'kn' ? 'ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ' : 'Flexible Date'),
+        events: []
+      };
+      byKey.set(key, group);
+      groups.push(group);
     }
+    byKey.get(key).events.push(ev);
   }
 
-  return 'Upcoming';
+  return groups;
 }
 
 /**
@@ -160,22 +189,27 @@ export function findOverlappingEventIds(sortedEvents) {
   return overlapping;
 }
 
-export function buildWhatsAppPlanUrl(sortedEvents, visitNotes = {}) {
+export function buildWhatsAppPlanUrl(sortedEvents, visitNotes = {}, lang = 'en') {
   const lines = [
     '*utsav · Belagavi Visit Plan*',
-    'Here is my scheduled Belagavi festival & event itinerary:',
+    'Here is my date-by-date Belagavi festival & event itinerary:',
     ''
   ];
 
-  sortedEvents.forEach((ev, idx) => {
-    const mapUrl = getGoogleMapsUrl(ev);
-    lines.push(`${idx + 1}. *${ev.title}*`);
-    lines.push(`   📅 ${ev.dateLabel} | ⏰ ${ev.timings}`);
-    lines.push(`   📍 ${ev.venueName}, ${ev.neighborhood}`);
-    lines.push(`   🗺️ ${mapUrl}`);
-    if (visitNotes[ev.id]) {
-      lines.push(`   📝 Note: ${visitNotes[ev.id]}`);
-    }
+  const dateGroups = groupEventsByDate(sortedEvents, lang);
+
+  dateGroups.forEach((group) => {
+    lines.push(`📅 *${group.dateLabel}* (${group.events.length})`);
+    group.events.forEach((ev, idx) => {
+      const mapUrl = getGoogleMapsUrl(ev);
+      lines.push(`  ${idx + 1}. *${ev.title}*`);
+      lines.push(`     ⏰ ${ev.timings}`);
+      lines.push(`     📍 ${ev.venueName}, ${ev.neighborhood}`);
+      lines.push(`     🗺️ ${mapUrl}`);
+      if (visitNotes[ev.id]) {
+        lines.push(`     📝 Note: ${visitNotes[ev.id]}`);
+      }
+    });
     lines.push('');
   });
 

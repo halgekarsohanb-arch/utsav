@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import {
   AlertTriangle,
   Bookmark,
+  CalendarDays,
   CalendarPlus,
   Clock,
   MapPin,
@@ -14,6 +15,7 @@ import {
   buildWhatsAppPlanUrl,
   downloadEventIcs,
   findOverlappingEventIds,
+  groupEventsByDate,
   parseTimeToMinutes
 } from '../utils/calendar';
 
@@ -46,9 +48,10 @@ export function VisitPlannerDrawer({
   }, [bookmarkedEvents]);
 
   const overlappingIds = useMemo(() => findOverlappingEventIds(sorted), [sorted]);
+  const dateGroups = useMemo(() => groupEventsByDate(sorted, lang), [sorted, lang]);
   const whatsappUrl = useMemo(
-    () => buildWhatsAppPlanUrl(sorted, visitNotes),
-    [sorted, visitNotes]
+    () => buildWhatsAppPlanUrl(sorted, visitNotes, lang),
+    [sorted, visitNotes, lang]
   );
 
   if (!isOpen) return null;
@@ -187,184 +190,231 @@ export function VisitPlannerDrawer({
               </p>
             </div>
           ) : (
-            sorted.map((ev) => {
-              const hasOverlap = overlappingIds.has(ev.id);
-              const displayTitle = lang === 'kn' ? ev.titleKn || ev.title : ev.title;
-              return (
+            dateGroups.map((group) => (
+              <div key={group.dateISO} style={{ display: 'grid', gap: 10 }}>
+                {/* Date Header Bar */}
                 <div
-                  key={ev.id}
                   style={{
-                    padding: 14,
-                    borderRadius: 16,
-                    border: hasOverlap
-                      ? '1.5px solid #f59e0b'
-                      : '1px solid var(--border-subtle)',
-                    background: 'var(--bg-page)',
-                    display: 'grid',
-                    gap: 10
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    padding: '8px 12px',
+                    borderRadius: 12,
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-strong)'
                   }}
                 >
                   <div
                     style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      gap: 10
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 7,
+                      fontWeight: 800,
+                      fontSize: '0.84rem',
+                      color: 'var(--text-primary)'
                     }}
                   >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span
-                          className="font-mono"
-                          style={{
-                            fontSize: '0.73rem',
-                            fontWeight: 700,
-                            color: 'var(--accent-magenta)'
-                          }}
-                        >
-                          {ev.dateLabel}
-                        </span>
-                        {hasOverlap && (
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 4,
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              background: 'var(--accent-amber-soft)',
-                              color: '#b45309',
-                              fontSize: '0.7rem',
-                              fontWeight: 700
-                            }}
-                          >
-                            <AlertTriangle size={11} />
-                            Overlap
-                          </span>
-                        )}
-                      </div>
-                      <h3
-                        className="font-display"
-                        onClick={() => {
-                          onClose();
-                          onSelectEvent(ev);
-                        }}
+                    <CalendarDays size={15} color="var(--brand-violet-600)" />
+                    <span>{group.dateLabel}</span>
+                  </div>
+                  <span
+                    style={{
+                      padding: '2px 8px',
+                      borderRadius: '9999px',
+                      background: 'var(--brand-violet-800)',
+                      color: '#1CE8D0',
+                      fontSize: '0.72rem',
+                      fontWeight: 700
+                    }}
+                  >
+                    {group.events.length}{' '}
+                    {group.events.length === 1
+                      ? t.plannerDateEventSingular || 'event'
+                      : t.plannerDateEventPlural || 'events'}
+                  </span>
+                </div>
+
+                {group.events.map((ev) => {
+                  const hasOverlap = overlappingIds.has(ev.id);
+                  const displayTitle = lang === 'kn' ? ev.titleKn || ev.title : ev.title;
+                  return (
+                    <div
+                      key={ev.id}
+                      style={{
+                        padding: 14,
+                        borderRadius: 16,
+                        border: hasOverlap
+                          ? '1.5px solid #f59e0b'
+                          : '1px solid var(--border-subtle)',
+                        background: 'var(--bg-page)',
+                        display: 'grid',
+                        gap: 10
+                      }}
+                    >
+                      <div
                         style={{
-                          margin: '3px 0 4px',
-                          fontSize: '1rem',
-                          cursor: 'pointer'
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                          gap: 10
                         }}
                       >
-                        {displayTitle}
-                      </h3>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                            <span
+                              className="font-mono"
+                              style={{
+                                fontSize: '0.73rem',
+                                fontWeight: 700,
+                                color: 'var(--accent-magenta)'
+                              }}
+                            >
+                              {ev.dateLabel}
+                            </span>
+                            {hasOverlap && (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                  padding: '2px 8px',
+                                  borderRadius: '9999px',
+                                  background: 'var(--accent-amber-soft)',
+                                  color: '#b45309',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 700
+                                }}
+                              >
+                                <AlertTriangle size={11} />
+                                {t.plannerOverlapBadge || 'Overlap'}
+                              </span>
+                            )}
+                          </div>
+                          <h3
+                            className="font-display"
+                            onClick={() => {
+                              onClose();
+                              onSelectEvent(ev);
+                            }}
+                            style={{
+                              margin: '3px 0 4px',
+                              fontSize: '1rem',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            {displayTitle}
+                          </h3>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => onRemoveBookmark(ev.id)}
+                          aria-label={`Remove ${ev.title} from plan`}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            color: 'var(--text-muted)',
+                            padding: 4
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+
+                      <div style={{ display: 'grid', gap: 5, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <Clock size={13} color="var(--brand-violet-600)" />
+                          <span className="font-mono" style={{ fontSize: '0.77rem' }}>{ev.timings}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
+                          <MapPin size={13} color="var(--accent-magenta)" style={{ flexShrink: 0, marginTop: 2 }} />
+                          <span>
+                            {ev.venueName} · {ev.neighborhood}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor={`note-${ev.id}`}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            color: 'var(--text-muted)',
+                            marginBottom: 4
+                          }}
+                        >
+                          <NotebookPen size={12} />
+                          {t.plannerNoteLabel || 'Arrival / Meetup Note'}
+                        </label>
+                        <input
+                          id={`note-${ev.id}`}
+                          type="text"
+                          value={visitNotes[ev.id] || ''}
+                          onChange={(e) => onUpdateNote(ev.id, e.target.value)}
+                          placeholder={t.plannerNotePlaceholder || 'e.g., Park at Vaccine Depot gate at 5 PM...'}
+                          style={{
+                            width: '100%',
+                            padding: '8px 10px',
+                            borderRadius: 10,
+                            border: '1px solid var(--border-strong)',
+                            background: 'var(--bg-card)',
+                            color: 'var(--text-primary)',
+                            fontSize: '0.82rem',
+                            fontFamily: 'inherit'
+                          }}
+                        />
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <button
+                          type="button"
+                          onClick={() => downloadEventIcs(ev)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            padding: '6px 11px',
+                            borderRadius: '9999px',
+                            border: '1px solid var(--border-strong)',
+                            background: 'var(--bg-card)',
+                            color: 'var(--text-primary)',
+                            fontSize: '0.75rem',
+                            fontWeight: 600
+                          }}
+                        >
+                          <CalendarPlus size={13} />
+                          .ICS
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onSelectEvent(ev);
+                          }}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '9999px',
+                            border: 'none',
+                            background: 'var(--brand-violet-800)',
+                            color: '#FFFFFF',
+                            fontSize: '0.75rem',
+                            fontWeight: 700
+                          }}
+                        >
+                          {t.detailsBtn}
+                        </button>
+                      </div>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onRemoveBookmark(ev.id)}
-                      aria-label={`Remove ${ev.title} from plan`}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--text-muted)',
-                        padding: 4
-                      }}
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-
-                  <div style={{ display: 'grid', gap: 5, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Clock size={13} color="var(--brand-violet-600)" />
-                      <span className="font-mono" style={{ fontSize: '0.77rem' }}>{ev.timings}</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
-                      <MapPin size={13} color="var(--accent-magenta)" style={{ flexShrink: 0, marginTop: 2 }} />
-                      <span>
-                        {ev.venueName} · {ev.neighborhood}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor={`note-${ev.id}`}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 5,
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
-                        color: 'var(--text-muted)',
-                        marginBottom: 4
-                      }}
-                    >
-                      <NotebookPen size={12} />
-                      Arrival / Meetup Note
-                    </label>
-                    <input
-                      id={`note-${ev.id}`}
-                      type="text"
-                      value={visitNotes[ev.id] || ''}
-                      onChange={(e) => onUpdateNote(ev.id, e.target.value)}
-                      placeholder="e.g., Park at Vaccine Depot gate at 5 PM..."
-                      style={{
-                        width: '100%',
-                        padding: '8px 10px',
-                        borderRadius: 10,
-                        border: '1px solid var(--border-strong)',
-                        background: 'var(--bg-card)',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.82rem',
-                        fontFamily: 'inherit'
-                      }}
-                    />
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => downloadEventIcs(ev)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 5,
-                        padding: '6px 11px',
-                        borderRadius: '9999px',
-                        border: '1px solid var(--border-strong)',
-                        background: 'var(--bg-card)',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.75rem',
-                        fontWeight: 600
-                      }}
-                    >
-                      <CalendarPlus size={13} />
-                      .ICS
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onSelectEvent(ev);
-                      }}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '9999px',
-                        border: 'none',
-                        background: 'var(--brand-violet-800)',
-                        color: '#FFFFFF',
-                        fontSize: '0.75rem',
-                        fontWeight: 700
-                      }}
-                    >
-                      {t.detailsBtn}
-                    </button>
-                  </div>
-                </div>
-              );
-            })
+                  );
+                })}
+              </div>
+            ))
           )}
         </div>
 
@@ -403,7 +453,7 @@ export function VisitPlannerDrawer({
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                Sorted chronologically · Saved locally
+                {t.plannerFooterHint || 'Grouped date-by-date · Saved locally'}
               </span>
               <button
                 type="button"

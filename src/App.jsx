@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarX2, Sparkles } from 'lucide-react';
+import { CalendarX2, History, Sparkles } from 'lucide-react';
 import { INITIAL_EVENTS } from './data/belagaviEvents';
 import { TRANSLATIONS } from './i18n/translations';
 import {
@@ -8,7 +8,7 @@ import {
   fetchBelagaviEvents,
   isSupabaseConfigured
 } from './lib/supabase';
-import { computeDynamicEventStatus } from './utils/calendar';
+import { computeDynamicEventStatus, getUpcomingCountdownLabel } from './utils/calendar';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { FilterBar } from './components/FilterBar';
@@ -77,7 +77,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedNeighborhood, setSelectedNeighborhood] = useState('All Areas');
-  const [selectedStatus, setSelectedStatus] = useState('all');
+  const [selectedStatus, setSelectedStatus] = useState('active');
 
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [selectedEventTab, setSelectedEventTab] = useState('overview');
@@ -113,7 +113,21 @@ export default function App() {
       .catch(() => {
         // Ignore review summary fetch failures
       });
-    return () => {
+    const renderEventCard = (event) => (
+    <EventCard
+      key={event.id}
+      event={event}
+      reviewSummary={reviewSummaries[event.id]}
+      isBookmarked={bookmarkedIds.includes(event.id)}
+      onToggleBookmark={handleToggleBookmark}
+      onSelect={handleOpenEventModal}
+      onPlayVideo={setVideoEvent}
+      lang={lang}
+      t={t}
+    />
+  );
+
+  return () => {
       cancelled = true;
     };
   }, []);
@@ -138,19 +152,40 @@ export default function App() {
         if (!cancelled) setIsLoadingEvents(false);
       });
 
-    return () => {
+    const renderEventCard = (event) => (
+    <EventCard
+      key={event.id}
+      event={event}
+      reviewSummary={reviewSummaries[event.id]}
+      isBookmarked={bookmarkedIds.includes(event.id)}
+      onToggleBookmark={handleToggleBookmark}
+      onSelect={handleOpenEventModal}
+      onPlayVideo={setVideoEvent}
+      lang={lang}
+      t={t}
+    />
+  );
+
+  return () => {
       cancelled = true;
     };
   }, []);
 
-  // Compute dynamic status relative to the user's current local date/time
+  // Compute dynamic status and relative countdown label against user's local date/time
   const events = useMemo(() => {
     const now = new Date();
-    return rawEvents.map((ev) => ({
-      ...ev,
-      dynamicStatus: computeDynamicEventStatus(ev, now)
-    }));
-  }, [rawEvents]);
+    return rawEvents.map((ev) => {
+      const dynamicStatus = computeDynamicEventStatus(ev, now);
+      return {
+        ...ev,
+        dynamicStatus,
+        countdownLabel:
+          dynamicStatus === 'Upcoming'
+            ? getUpcomingCountdownLabel({ ...ev, dynamicStatus }, lang, now)
+            : null
+      };
+    });
+  }, [rawEvents, lang]);
 
   const featuredEvents = useMemo(() => {
     const featured = events
@@ -160,7 +195,21 @@ export default function App() {
         if (b.id === 'karnataka-rajyotsava-belagavi') return 1;
         return 0;
       });
-    return (featured.length > 0 ? featured : events).slice(0, 6);
+    const renderEventCard = (event) => (
+    <EventCard
+      key={event.id}
+      event={event}
+      reviewSummary={reviewSummaries[event.id]}
+      isBookmarked={bookmarkedIds.includes(event.id)}
+      onToggleBookmark={handleToggleBookmark}
+      onSelect={handleOpenEventModal}
+      onPlayVideo={setVideoEvent}
+      lang={lang}
+      t={t}
+    />
+  );
+
+  return (featured.length > 0 ? featured : events).slice(0, 6);
   }, [events]);
 
   useEffect(() => {
@@ -196,14 +245,12 @@ export default function App() {
     }
   }, [lang]);
 
-  const filteredEvents = useMemo(() => {
+  const baseFilteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return events.filter((ev) => {
       const matchesCategory = selectedCategory === 'all' || ev.category === selectedCategory;
       const matchesNeighborhood =
         selectedNeighborhood === 'All Areas' || ev.neighborhood === selectedNeighborhood;
-      const matchesStatus =
-        selectedStatus === 'all' || ev.dynamicStatus === selectedStatus;
       const matchesQuery =
         !q ||
         ev.title.toLowerCase().includes(q) ||
@@ -212,9 +259,87 @@ export default function App() {
         ev.neighborhood.toLowerCase().includes(q) ||
         ev.localTag.toLowerCase().includes(q) ||
         ev.summary.toLowerCase().includes(q);
-      return matchesCategory && matchesNeighborhood && matchesStatus && matchesQuery;
+      return matchesCategory && matchesNeighborhood && matchesQuery;
     });
-  }, [events, searchQuery, selectedCategory, selectedNeighborhood, selectedStatus]);
+  }, [events, searchQuery, selectedCategory, selectedNeighborhood]);
+
+  const statusCounts = useMemo(() => {
+    let active = 0;
+    let upcoming = 0;
+    let completed = 0;
+    for (const ev of baseFilteredEvents) {
+      if (ev.dynamicStatus === 'Live Now') {
+        active += 1;
+      } else if (ev.dynamicStatus === 'Upcoming') {
+        active += 1;
+        upcoming += 1;
+      } else if (ev.dynamicStatus === 'Completed') {
+        completed += 1;
+      }
+    }
+    return {
+      all: baseFilteredEvents.length,
+      active,
+      upcoming,
+      completed
+    };
+  }, [baseFilteredEvents]);
+
+  const { activeFilteredEvents, completedFilteredEvents, filteredEvents } = useMemo(() => {
+    const statusOrder = { 'Live Now': 0, Upcoming: 1, Completed: 2 };
+    const sortBySchedule = (a, b) => {
+      const sDiff = (statusOrder[a.dynamicStatus] ?? 3) - (statusOrder[b.dynamicStatus] ?? 3);
+      if (sDiff !== 0) return sDiff;
+      if (a.dynamicStatus === 'Completed') {
+        const renderEventCard = (event) => (
+    <EventCard
+      key={event.id}
+      event={event}
+      reviewSummary={reviewSummaries[event.id]}
+      isBookmarked={bookmarkedIds.includes(event.id)}
+      onToggleBookmark={handleToggleBookmark}
+      onSelect={handleOpenEventModal}
+      onPlayVideo={setVideoEvent}
+      lang={lang}
+      t={t}
+    />
+  );
+
+  return (b.startDateISO || '').localeCompare(a.startDateISO || '');
+      }
+      const renderEventCard = (event) => (
+    <EventCard
+      key={event.id}
+      event={event}
+      reviewSummary={reviewSummaries[event.id]}
+      isBookmarked={bookmarkedIds.includes(event.id)}
+      onToggleBookmark={handleToggleBookmark}
+      onSelect={handleOpenEventModal}
+      onPlayVideo={setVideoEvent}
+      lang={lang}
+      t={t}
+    />
+  );
+
+  return (a.startDateISO || '').localeCompare(b.startDateISO || '');
+    };
+
+    const sortedBase = [...baseFilteredEvents].sort(sortBySchedule);
+    const matchesSelected = (ev) => {
+      if (selectedStatus === 'all') return true;
+      if (selectedStatus === 'active') {
+        return ev.dynamicStatus === 'Live Now' || ev.dynamicStatus === 'Upcoming';
+      }
+      return ev.dynamicStatus === selectedStatus;
+    };
+
+    const filtered = sortedBase.filter(matchesSelected);
+    return {
+      activeFilteredEvents: filtered.filter((ev) => ev.dynamicStatus !== 'Completed'),
+      completedFilteredEvents: filtered.filter((ev) => ev.dynamicStatus === 'Completed'),
+      filteredEvents: filtered
+    };
+  }, [baseFilteredEvents, selectedStatus]);
 
   const bookmarkedEvents = useMemo(
     () => events.filter((ev) => bookmarkedIds.includes(ev.id)),
@@ -246,7 +371,7 @@ export default function App() {
     setSearchQuery('');
     setSelectedCategory('all');
     setSelectedNeighborhood('All Areas');
-    setSelectedStatus('all');
+    setSelectedStatus('active');
   };
 
   const handleInquireAboutEvent = (event) => {
@@ -254,6 +379,20 @@ export default function App() {
     setInquiryEventSlug(event.id);
     handleNavigate('inquiries');
   };
+
+  const renderEventCard = (event) => (
+    <EventCard
+      key={event.id}
+      event={event}
+      reviewSummary={reviewSummaries[event.id]}
+      isBookmarked={bookmarkedIds.includes(event.id)}
+      onToggleBookmark={handleToggleBookmark}
+      onSelect={handleOpenEventModal}
+      onPlayVideo={setVideoEvent}
+      lang={lang}
+      t={t}
+    />
+  );
 
   return (
     <div className="page-bottom-spacer" style={{ position: 'relative' }}>
@@ -330,6 +469,7 @@ export default function App() {
               onNeighborhoodChange={setSelectedNeighborhood}
               selectedStatus={selectedStatus}
               onStatusChange={setSelectedStatus}
+              statusCounts={statusCounts}
               resultCount={filteredEvents.length}
               onResetFilters={handleResetFilters}
               t={t}
@@ -367,21 +507,70 @@ export default function App() {
                   Reset All Filters
                 </button>
               </div>
+            ) : selectedStatus === 'all' ? (
+              <div style={{ display: 'grid', gap: 36 }}>
+                {activeFilteredEvents.length > 0 && (
+                  <div className="events-grid">
+                    {activeFilteredEvents.map(renderEventCard)}
+                  </div>
+                )}
+
+                {completedFilteredEvents.length > 0 && (
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: 10,
+                        paddingBottom: 12,
+                        marginBottom: 20,
+                        borderBottom: '1px solid var(--border-strong)'
+                      }}
+                    >
+                      <div>
+                        <div
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 7,
+                            fontWeight: 800,
+                            fontSize: '1.08rem',
+                            color: 'var(--text-primary)'
+                          }}
+                          className="font-display"
+                        >
+                          <History size={18} color="var(--text-muted)" />
+                          {t.completedSectionTitle}
+                          <span
+                            style={{
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              background: 'var(--bg-subtle)',
+                              border: '1px solid var(--border-subtle)',
+                              fontSize: '0.75rem',
+                              color: 'var(--text-muted)'
+                            }}
+                          >
+                            {completedFilteredEvents.length}
+                          </span>
+                        </div>
+                        <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                          {t.completedSectionSubtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="events-grid">
+                      {completedFilteredEvents.map(renderEventCard)}
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="events-grid">
-                {filteredEvents.map((event) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    reviewSummary={reviewSummaries[event.id]}
-                    isBookmarked={bookmarkedIds.includes(event.id)}
-                    onToggleBookmark={handleToggleBookmark}
-                    onSelect={handleOpenEventModal}
-                    onPlayVideo={setVideoEvent}
-                    lang={lang}
-                    t={t}
-                  />
-                ))}
+                {filteredEvents.map(renderEventCard)}
               </div>
             )}
           </div>

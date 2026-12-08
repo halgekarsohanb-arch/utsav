@@ -12,8 +12,16 @@ export function ScheduleTimeline({
 }) {
   const [selectedDay, setSelectedDay] = useState('all');
 
-  const uniqueDates = useMemo(() => {
-    return Array.from(new Set(events.map((e) => e.startDateISO).filter(Boolean))).sort();
+  const { uniqueDates, dateEventCounts } = useMemo(() => {
+    const counts = {};
+    for (const ev of events) {
+      if (!ev.startDateISO) continue;
+      counts[ev.startDateISO] = (counts[ev.startDateISO] || 0) + 1;
+    }
+    return {
+      uniqueDates: Object.keys(counts).sort(),
+      dateEventCounts: counts
+    };
   }, [events]);
 
   const timelineSlots = useMemo(() => {
@@ -78,12 +86,15 @@ export function ScheduleTimeline({
 
           <div
             className="no-scrollbar"
-            style={{ display: 'flex', gap: 8, overflowX: 'auto', maxWidth: '100%' }}
+            style={{ display: 'flex', gap: 8, overflowX: 'auto', maxWidth: '100%', paddingBottom: 2 }}
           >
             <button
               type="button"
               onClick={() => setSelectedDay('all')}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
                 padding: '7px 14px',
                 borderRadius: '9999px',
                 border:
@@ -97,30 +108,58 @@ export function ScheduleTimeline({
                 whiteSpace: 'nowrap'
               }}
             >
-              {t.allUpcomingDays}
+              <span>{t.allUpcomingDays}</span>
+              <span
+                style={{
+                  padding: '1px 7px',
+                  borderRadius: '9999px',
+                  fontSize: '0.71rem',
+                  fontWeight: 800,
+                  background: selectedDay === 'all' ? 'rgba(255,255,255,0.18)' : 'var(--bg-subtle)',
+                  color: selectedDay === 'all' ? '#1CE8D0' : 'var(--text-muted)'
+                }}
+              >
+                {events.length}
+              </span>
             </button>
             {uniqueDates.map((iso) => {
               const label = formatHumanScheduleDate(iso, lang);
+              const count = dateEventCounts[iso] || 0;
+              const isSelected = selectedDay === iso;
               return (
                 <button
                   key={iso}
                   type="button"
                   onClick={() => setSelectedDay(iso)}
                   style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
                     padding: '7px 14px',
                     borderRadius: '9999px',
-                    border:
-                      selectedDay === iso
-                        ? '1px solid var(--brand-violet-800)'
-                        : '1px solid var(--border-strong)',
-                    background: selectedDay === iso ? 'var(--brand-violet-800)' : 'var(--bg-card)',
-                    color: selectedDay === iso ? '#FFFFFF' : 'var(--text-primary)',
-                    fontWeight: 600,
+                    border: isSelected
+                      ? '1px solid var(--brand-violet-800)'
+                      : '1px solid var(--border-strong)',
+                    background: isSelected ? 'var(--brand-violet-800)' : 'var(--bg-card)',
+                    color: isSelected ? '#FFFFFF' : 'var(--text-primary)',
+                    fontWeight: isSelected ? 700 : 600,
                     fontSize: '0.8rem',
                     whiteSpace: 'nowrap'
                   }}
                 >
-                  {label}
+                  <span>{label}</span>
+                  <span
+                    style={{
+                      padding: '1px 7px',
+                      borderRadius: '9999px',
+                      fontSize: '0.71rem',
+                      fontWeight: 800,
+                      background: isSelected ? 'rgba(255,255,255,0.18)' : 'var(--bg-subtle)',
+                      color: isSelected ? '#1CE8D0' : 'var(--text-muted)'
+                    }}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -136,7 +175,7 @@ export function ScheduleTimeline({
             boxShadow: 'var(--shadow-sm)'
           }}
         >
-          {timelineSlots.slice(0, 14).map((item, idx) => {
+          {(selectedDay === 'all' ? timelineSlots.slice(0, 14) : timelineSlots).map((item, idx) => {
             const saved = bookmarkedIds.includes(item.event.id);
             const evTitle =
               lang === 'kn' ? item.event.titleKn || item.event.title : item.event.title;
@@ -224,7 +263,7 @@ export function ScheduleTimeline({
                     }}
                   >
                     <Bookmark size={13} fill={saved ? 'currentColor' : 'none'} />
-                    {saved ? t.inPlanBtn : t.saveBtn}
+                    {saved ? t.inPlanBtn : t.addToPlanBtn || t.saveBtn}
                   </button>
                   <button
                     type="button"

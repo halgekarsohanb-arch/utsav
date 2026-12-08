@@ -1,5 +1,5 @@
 import React from 'react';
-import { Filter, MapPin, Search, X } from 'lucide-react';
+import { CalendarCheck2, History, Layers, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { CATEGORIES, NEIGHBORHOODS } from '../data/belagaviEvents';
 
 export function FilterBar({
@@ -11,6 +11,7 @@ export function FilterBar({
   onNeighborhoodChange,
   selectedStatus,
   onStatusChange,
+  statusCounts = { all: 0, active: 0, upcoming: 0, completed: 0 },
   resultCount,
   onResetFilters,
   t
@@ -19,7 +20,34 @@ export function FilterBar({
     searchQuery.trim() !== '' ||
     selectedCategory !== 'all' ||
     selectedNeighborhood !== 'All Areas' ||
-    selectedStatus !== 'all';
+    selectedStatus !== 'active';
+
+  const statusTabs = [
+    {
+      id: 'all',
+      label: t.statusTabs?.all || 'All',
+      count: statusCounts.all,
+      icon: Layers
+    },
+    {
+      id: 'active',
+      label: t.statusTabs?.active || 'Upcoming & Live',
+      count: statusCounts.active,
+      icon: Sparkles
+    },
+    {
+      id: 'Upcoming',
+      label: t.statusTabs?.upcoming || 'Upcoming',
+      count: statusCounts.upcoming,
+      icon: CalendarCheck2
+    },
+    {
+      id: 'Completed',
+      label: t.statusTabs?.completed || 'Completed',
+      count: statusCounts.completed,
+      icon: History
+    }
+  ];
 
   return (
     <div
@@ -29,15 +57,127 @@ export function FilterBar({
         borderRadius: 'var(--radius-lg)',
         padding: '18px',
         boxShadow: 'var(--shadow-sm)',
-        marginBottom: 24
+        marginBottom: 24,
+        display: 'grid',
+        gap: 14
       }}
     >
+      {/* Status Tabs with Live Counts */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          flexWrap: 'wrap'
+        }}
+      >
+        <div
+          role="tablist"
+          aria-label="Filter events by status"
+          className="no-scrollbar"
+          style={{
+            display: 'flex',
+            gap: 8,
+            overflowX: 'auto',
+            maxWidth: '100%',
+            paddingBottom: 2
+          }}
+        >
+          {statusTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = selectedStatus === tab.id;
+            const isCompletedTab = tab.id === 'Completed';
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => onStatusChange(tab.id)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 14px',
+                  borderRadius: 'var(--radius-pill)',
+                  border: isActive
+                    ? isCompletedTab
+                      ? '1px solid var(--border-strong)'
+                      : '1px solid #1CE8D0'
+                    : '1px solid var(--border-subtle)',
+                  background: isActive
+                    ? isCompletedTab
+                      ? 'var(--brand-violet-800)'
+                      : 'var(--brand-violet-800)'
+                    : 'var(--bg-subtle)',
+                  color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
+                  fontWeight: 700,
+                  fontSize: '0.82rem',
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.16s ease'
+                }}
+              >
+                <Icon
+                  size={14}
+                  color={
+                    isActive
+                      ? isCompletedTab
+                        ? '#CBD5E1'
+                        : '#1CE8D0'
+                      : isCompletedTab
+                        ? 'var(--text-muted)'
+                        : 'var(--brand-violet-600)'
+                  }
+                />
+                <span>{tab.label}</span>
+                <span
+                  style={{
+                    padding: '1px 7px',
+                    borderRadius: '9999px',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    background: isActive ? 'rgba(255,255,255,0.16)' : 'var(--bg-card)',
+                    color: isActive ? '#1CE8D0' : 'var(--text-muted)'
+                  }}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={onResetFilters}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '8px 14px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-subtle)',
+              color: 'var(--text-primary)',
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <X size={14} />
+            {t.clearFilters}
+          </button>
+        )}
+      </div>
+
+      {/* Search & Neighborhood Row */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-          gap: 12,
-          marginBottom: 14
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gap: 12
         }}
       >
         <div style={{ position: 'relative' }}>
@@ -104,68 +244,9 @@ export function FilterBar({
             ))}
           </select>
         </div>
-
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: 1 }}>
-            <Filter
-              size={15}
-              style={{
-                position: 'absolute',
-                left: 14,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--brand-violet-600)',
-                pointerEvents: 'none'
-              }}
-            />
-            <select
-              value={selectedStatus}
-              onChange={(e) => onStatusChange(e.target.value)}
-              aria-label="Filter by timing status"
-              style={{
-                width: '100%',
-                padding: '11px 14px 11px 38px',
-                borderRadius: 'var(--radius-pill)',
-                border: '1px solid var(--border-strong)',
-                background: 'var(--bg-page)',
-                color: 'var(--text-primary)',
-                fontSize: '0.9rem',
-                fontFamily: 'inherit'
-              }}
-            >
-              <option value="all">{t.anyTiming}</option>
-              <option value="Live Now">{t.statuses['Live Now']}</option>
-              <option value="This Weekend">{t.statuses['This Weekend']}</option>
-              <option value="Upcoming">{t.statuses.Upcoming}</option>
-              <option value="Completed">{t.statuses.Completed}</option>
-            </select>
-          </div>
-
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={onResetFilters}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '10px 14px',
-                borderRadius: 'var(--radius-pill)',
-                border: '1px solid var(--border-strong)',
-                background: 'var(--bg-subtle)',
-                color: 'var(--text-primary)',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                whiteSpace: 'nowrap'
-              }}
-            >
-              <X size={14} />
-              {t.clearFilters}
-            </button>
-          )}
-        </div>
       </div>
 
+      {/* Category Pills & Result Count */}
       <div
         style={{
           display: 'flex',
