@@ -17,6 +17,7 @@ import { VisitPlannerDrawer } from './components/VisitPlannerDrawer';
 import { SubmitEventModal } from './components/SubmitEventModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
+import { SkyshotsBackground } from './components/SkyshotsBackground';
 
 const STORAGE_KEYS = {
   BOOKMARKS: 'utsav_belagavi_bookmarks_v1',
@@ -114,8 +115,14 @@ export default function App() {
   }, [rawEvents]);
 
   const featuredEvents = useMemo(() => {
-    const featured = events.filter((ev) => ev.featured);
-    return (featured.length > 0 ? featured : events).slice(0, 4);
+    const featured = events
+      .filter((ev) => ev.featured)
+      .sort((a, b) => {
+        if (a.id === 'karnataka-rajyotsava-belagavi') return -1;
+        if (b.id === 'karnataka-rajyotsava-belagavi') return 1;
+        return 0;
+      });
+    return (featured.length > 0 ? featured : events).slice(0, 6);
   }, [events]);
 
   useEffect(() => {
@@ -211,7 +218,8 @@ export default function App() {
   };
 
   return (
-    <div className="page-bottom-spacer">
+    <div className="page-bottom-spacer" style={{ position: 'relative' }}>
+      <SkyshotsBackground variant="ambient" isNightTheme={isNightTheme} />
       <Header
         activeSection={activeSection}
         onNavigate={handleNavigate}
@@ -225,7 +233,7 @@ export default function App() {
         t={t}
       />
 
-      <main>
+      <main style={{ position: 'relative', zIndex: 1 }}>
         <HeroSection
           featuredEvents={featuredEvents}
           totalEvents={events.length}
@@ -238,7 +246,7 @@ export default function App() {
         />
 
         {/* Discovery Directory */}
-        <section id="discover-events" style={{ paddingBlock: '44px 52px', background: 'var(--bg-page)' }}>
+        <section id="discover-events" style={{ paddingBlock: '44px 52px', background: 'transparent' }}>
           <div className="container">
             <div
               style={{

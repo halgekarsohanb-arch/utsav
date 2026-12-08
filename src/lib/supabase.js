@@ -74,7 +74,7 @@ export async function fetchBelagaviEvents() {
     .select('*')
     .eq('is_published', true)
     .order('featured', { ascending: false })
-    .order('start_date', { ascending: true });
+    .order('start_date', { ascending: false });
 
   if (error) {
     throw error;

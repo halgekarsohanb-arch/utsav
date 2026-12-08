@@ -9,7 +9,7 @@ import {
   Users
 } from 'lucide-react';
 import { HeroStarburstArt } from './BrandMark';
-import { getCategoryFallbackImage } from '../data/belagaviEvents';
+import { BELAGAVI_CROWD_ZONES, getCategoryFallbackImage } from '../data/belagaviEvents';
 
 export function HeroSection({
   featuredEvents,
@@ -52,7 +52,7 @@ export function HeroSection({
     >
       <HeroStarburstArt fireworkRef={fireworkRef} />
 
-      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+      <div className="container" style={{ position: 'relative', zIndex: 10 }}>
         <div className="hero-bento">
           {/* Left Column */}
           <div>
@@ -162,7 +162,7 @@ export function HeroSection({
               </div>
               <div className="glass-dark" style={{ padding: '12px 14px', borderRadius: 14 }}>
                 <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#E845A6' }}>
-                  10 Zones
+                  {BELAGAVI_CROWD_ZONES.length} Zones
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.78)' }}>
                   {t.stats.zones}

@@ -21,10 +21,10 @@
 
   /* Daylight Cohesive Editorial Surfaces (no harsh stark blocks) */
   --bg-page: #f5f2fb;
-  --bg-band-alt: #ece6f8;
+  --bg-band-alt: rgba(236, 230, 248, 0.55);
   --bg-card: #ffffff;
   --bg-subtle: #f1ecfb;
-  --bg-media-band: linear-gradient(180deg, #ede7fa 0%, #e4dbf6 100%);
+  --bg-media-band: linear-gradient(180deg, rgba(237, 231, 250, 0.55) 0%, rgba(228, 219, 246, 0.65) 100%);
   --bg-media-card: #ffffff;
   --media-text: #18102d;
   --media-muted: #4e4568;
@@ -54,10 +54,10 @@
 
 .theme-night {
   --bg-page: #110724;
-  --bg-band-alt: #180b32;
+  --bg-band-alt: rgba(24, 11, 50, 0.55);
   --bg-card: #1d103b;
   --bg-subtle: #26164c;
-  --bg-media-band: linear-gradient(180deg, #1b0d38 0%, #14082b 100%);
+  --bg-media-band: linear-gradient(180deg, rgba(27, 13, 56, 0.58) 0%, rgba(20, 8, 43, 0.68) 100%);
   --bg-media-card: #221244;
   --media-text: #f6f3ff;
   --media-muted: #c9bfe3;
@@ -299,17 +299,33 @@ button {
 
 @keyframes brand-burst-shell {
   0% {
-    transform: scale(0.35) rotate(-6deg);
+    transform: scale(0.55) rotate(-4deg);
   }
-  18% {
-    transform: scale(1.14) rotate(3deg);
+  14% {
+    transform: scale(1.06) rotate(1deg);
   }
-  45% {
-    transform: scale(1.02) rotate(5deg);
+  56% {
+    transform: scale(1.02) rotate(2deg);
   }
-  85%,
+  84%,
   100% {
-    transform: scale(0.96) rotate(0deg);
+    transform: scale(1.1) rotate(4deg);
+  }
+}
+
+@keyframes brand-burst-core {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1.35);
+    opacity: 0.95;
+  }
+  22%,
+  100% {
+    transform: scale(0);
+    opacity: 0;
   }
 }
 
@@ -319,20 +335,20 @@ button {
     opacity: 0;
   }
   12% {
-    stroke-dashoffset: 55;
+    stroke-dashoffset: 0;
     opacity: 1;
   }
-  36% {
+  54% {
     stroke-dashoffset: 0;
-    opacity: 0.95;
+    opacity: 0.98;
   }
-  68% {
-    stroke-dashoffset: -72;
-    opacity: 0.4;
+  78% {
+    stroke-dashoffset: -102;
+    opacity: 0.35;
   }
-  84%,
+  86%,
   100% {
-    stroke-dashoffset: -105;
+    stroke-dashoffset: -102;
     opacity: 0;
   }
 }
@@ -392,6 +408,12 @@ button {
     var(--brand-delay, 0s) infinite;
 }
 
+.brand-burst-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-burst-core var(--brand-duration, 3.4s) ease-out var(--brand-delay, 0s) infinite;
+}
+
 .brand-mark:hover .brand-burst-shell {
   filter: drop-shadow(0 0 8px rgba(28, 232, 208, 0.55));
 }
@@ -415,6 +437,7 @@ button {
   .firework-ray,
   .firework-tip-spark,
   .brand-burst-shell,
+  .brand-burst-core,
   .brand-burst-ray,
   .brand-burst-spark,
   .live-dot {

@@ -35,6 +35,19 @@ export function getCategoryFallbackImage(category) {
 
 export const BELAGAVI_CROWD_ZONES = [
   {
+    id: 'zone-chennamma',
+    name: 'Rani Chennamma Circle (Rajyotsava Hub)',
+    landmark: 'Rani Chennamma Circle -> College Road -> Kirloskar Road -> Sardar Ground',
+    lat: 15.8597,
+    lng: 74.5067,
+    crowdLevel: 'Peak Surge',
+    peakHours: '11:30 PM (Oct 31) – 1:30 AM & 3:00 PM – 9:30 PM (Nov 1)',
+    diversionAlert:
+      'Traffic diversions apply along Rani Chennamma Circle, College Road, and Kirloskar Road during midnight fireworks & afternoon Bhuvaneshwari Rath procession.',
+    parkingNote: 'Use organized parking near C.P.Ed Ground, Sardar Ground outer bays, or Tilakwadi.',
+    transitNote: '5-min walk from Belagavi Central Bus Stand (CBT); pedestrian-only procession core.'
+  },
+  {
     id: 'zone-shahapur',
     name: 'Shahapur (Nath Pai Circle)',
     landmark: 'Nath Pai Circle -> Shahapur Main Rd -> Old PB Road Approach',
@@ -158,19 +171,96 @@ export const BELAGAVI_CROWD_ZONES = [
 
 export const INITIAL_EVENTS = [
   {
+    id: 'karnataka-rajyotsava-belagavi',
+    title: 'Karnataka Rajyotsava (71st State Formation Day)',
+    titleKn: 'ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವ (71ನೇ ಕರ್ನಾಟಕ ರಾಜ್ಯೋದಯ ದಿನ)',
+    localTag: 'ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವ · ರಾಣಿ ಚನ್ನಮ್ಮ ವೃತ್ತ',
+    category: 'Public Festivals',
+    status: 'Completed',
+    featured: true,
+    dateLabel: 'Nov 01, 2026',
+    startDateISO: '2026-11-01',
+    endDateISO: '2026-11-01',
+    startTime: '00:00',
+    endTime: '22:30',
+    timings: '12:00 AM (Midnight Fireworks) & 8:30 AM - 10:30 PM (Grand Procession)',
+    neighborhood: 'Camp & Fort Area',
+    venueName: "Rani Chennamma Circle to Sardar's High School Ground",
+    exactCrowdLocation:
+      "Rani Chennamma Circle to Sardar's High School Ground (via College Road & Kirloskar Road), Belagavi",
+    coordinates: { lat: 15.8597, lng: 74.5067 },
+    zoneId: 'zone-chennamma',
+    crowdLevel: 'Peak Surge',
+    expectedAttendance: '75,000+ residents & cultural troupes',
+    entryFee: 'Free Public Access',
+    organizer: 'Belagavi District Administration & Kannada Rajyotsava Samiti',
+    viewingTips: [
+      'Midnight Fireworks',
+      'Goddess Bhuvaneshwari Procession',
+      'Dollu Kunitha & Folk Arts',
+      'Red & Yellow Illumination',
+      'State Flag Hoisting'
+    ],
+    parkingInfo:
+      'Heavy pedestrian crowds around Rani Chennamma Circle, College Road, and Kirloskar Road from 11:30 PM (Oct 31) to 1:30 AM and 3:00 PM to 9:30 PM on Nov 1. Traffic diversions apply along main procession routes; use parking near C.P.Ed Ground or Tilakwadi.',
+    summary:
+      "Belagavi's grandest civic and cultural celebration commemorating the 1956 unification of Karnataka. Festivities kick off at midnight at Rani Chennamma Circle with red-and-yellow flags, fireworks, and \"Namma Belagavi\" chants, followed by morning flag hoisting at District Stadium / Sardar's Ground and a massive afternoon tableau procession featuring Goddess Bhuvaneshwari Rath, Dollu Kunitha, Veeragase, Kamsale, and Yakshagana folk troupes moving through College Road and Kirloskar Road.",
+    summaryKn:
+      '1956ರ ಕರ್ನಾಟಕ ಏಕೀಕರಣದ ಸ್ಮರಣಾರ್ಥ ಬೆಳಗಾವಿಯ ಅತ್ಯಂತ ಭವ್ಯ ನಾಗರಿಕ ಮತ್ತು ಸಾಂಸ್ಕೃತಿಕ ಉತ್ಸವ. ಮಧ್ಯರಾತ್ರಿ ರಾಣಿ ಚನ್ನಮ್ಮ ವೃತ್ತದಲ್ಲಿ ಕೆಂಪು-ಹಳದಿ ಧ್ವಜ, ಪಟಾಕಿ ಸಂಭ್ರಮ, ಬೆಳಿಗ್ಗೆ ಧ್ವಜಾರೋಹಣ ಹಾಗೂ ಮಧ್ಯಾಹ್ನ ಭುವನೇಶ್ವರಿ ದೇವಿ ರಥ, ಡೊಳ್ಳು ಕುಣಿತ, ವೀರಗಾಸೆ ಮತ್ತು ಯಕ್ಷಗಾನ ಕಲಾ ತಂಡಗಳ ಭವ್ಯ ಮೆರವಣಿಗೆ.',
+    schedule: [
+      { time: '12:00 AM', title: 'Midnight Fireworks & Red-Yellow Flag Salute', spot: 'Rani Chennamma Circle' },
+      { time: '8:30 AM', title: 'State Flag Hoisting & Civic Guard Parade', spot: "District Stadium / Sardar's Ground" },
+      { time: '3:00 PM', title: 'Goddess Bhuvaneshwari Rath & Folk Troupes Launch', spot: 'Rani Chennamma Circle' },
+      { time: '6:30 PM', title: 'Illuminated Tableau & Dollu Kunitha Parade', spot: 'College Road & Kirloskar Road' }
+    ],
+    processionRoute: [
+      { stop: 'Rani Chennamma Circle', eta: '3:00 PM' },
+      { stop: 'College Road & CBT Junction', eta: '4:45 PM' },
+      { stop: 'Kirloskar Road Center', eta: '6:30 PM' },
+      { stop: "Sardar's High School Ground", eta: '9:00 PM' }
+    ],
+    coverImage:
+      'https://mvnwzwbkldpjnypiotzv.supabase.co/storage/v1/object/public/event-media/events/karnataka-rajyotsava.jpg',
+    gallery: [
+      {
+        url: 'https://mvnwzwbkldpjnypiotzv.supabase.co/storage/v1/object/public/event-media/events/karnataka-rajyotsava.jpg',
+        caption: 'Midnight fireworks & Goddess Bhuvaneshwari Rath at Rani Chennamma Circle'
+      },
+      {
+        url: 'https://mvnwzwbkldpjnypiotzv.supabase.co/storage/v1/object/public/event-media/events/ganesh-yatra.jpg',
+        caption: 'Illuminated street archways & folk procession along Kirloskar Road'
+      },
+      {
+        url: 'https://mvnwzwbkldpjnypiotzv.supabase.co/storage/v1/object/public/event-media/events/suvarna-soudha.jpg',
+        caption: 'State heritage red-and-yellow illumination across Belagavi'
+      }
+    ],
+    videoReel: {
+      title: 'Belagavi Karnataka Rajyotsava Midnight & Rath Parade Reel',
+      duration: '02:35',
+      thumbnailUrl:
+        'https://mvnwzwbkldpjnypiotzv.supabase.co/storage/v1/object/public/event-media/events/karnataka-rajyotsava.jpg',
+      highlights: [
+        'Midnight fireworks at Rani Chennamma Circle',
+        'Goddess Bhuvaneshwari Rath & Dollu Kunitha troupes',
+        'College Road & Kirloskar Road procession route'
+      ]
+    }
+  },
+  {
     id: 'belagavi-ganeshotsav-shobha-yatra',
     title: 'Belagavi Sarvajanik Ganeshotsav & Shobha Yatra',
     titleKn: 'ಬೆಳಗಾವಿ ಸಾರ್ವಜನಿಕ ಗಣೇಶೋತ್ಸವ ಮತ್ತು ಶೋಭಾ ಯಾತ್ರೆ',
     localTag: 'ಬೆಳಗಾವಿ ಗಣೇಶೋತ್ಸವ · ಶೋಭಾ ಯಾತ್ರೆ',
     category: 'Traditional Processions',
-    status: 'Live Now',
+    status: 'Completed',
     featured: true,
-    dateLabel: 'Nov 29 – Dec 01, 2026',
-    startDateISO: '2026-11-29',
-    endDateISO: '2026-12-01',
-    startTime: '16:30',
-    endTime: '23:30',
-    timings: '4:30 PM – 11:30 PM',
+    dateLabel: 'Sep 14 - Sep 25, 2026',
+    startDateISO: '2026-09-14',
+    endDateISO: '2026-09-25',
+    startTime: '16:00',
+    endTime: '23:59',
+    timings: '4:00 PM - 12:00 AM (Main Yatra on Sep 25)',
     neighborhood: 'Shahapur & Kapileshwar',
     venueName: 'Kirloskar Road to Kapileshwar Tank',
     exactCrowdLocation:
@@ -301,14 +391,14 @@ export const INITIAL_EVENTS = [
     titleKn: 'ಔರಾ 2026: ಕೆಎಲ್ಎಸ್ ಜಿಐಟಿ ತಾಂತ್ರಿಕ-ಸಾಂಸ್ಕೃತಿಕ ಉತ್ಸವ',
     localTag: 'KLS Gogte Institute of Technology · Annual Fest',
     category: 'College Fests',
-    status: 'This Weekend',
+    status: 'Completed',
     featured: true,
-    dateLabel: 'Dec 04 – Dec 06, 2026',
-    startDateISO: '2026-12-04',
-    endDateISO: '2026-12-06',
-    startTime: '10:00',
+    dateLabel: 'Mar 11 - Mar 14, 2026',
+    startDateISO: '2026-03-11',
+    endDateISO: '2026-03-14',
+    startTime: '09:30',
     endTime: '22:00',
-    timings: '10:00 AM – 10:00 PM',
+    timings: '9:30 AM - 10:00 PM Daily',
     neighborhood: 'Udyambag',
     venueName: 'KLS GIT Main Amphitheatre & Quadrangle',
     exactCrowdLocation: 'Udyambag Industrial Estate Gate 2, off Khanapur Road (near Angol Cross)',
@@ -425,14 +515,14 @@ export const INITIAL_EVENTS = [
     titleKn: 'ಶ್ರೀ ಕಪಿಲೇಶ್ವರ ವಾರ್ಷಿಕ ರಥೋತ್ಸವ ಮತ್ತು ಜಾತ್ರೆ',
     localTag: 'ಕಪಿಲೇಶ್ವರ ರಥೋತ್ಸವ · Traditional Temple Fair',
     category: 'Local Fairs & Jatras',
-    status: 'This Weekend',
+    status: 'Completed',
     featured: false,
-    dateLabel: 'Dec 04 – Dec 06, 2026',
-    startDateISO: '2026-12-04',
-    endDateISO: '2026-12-06',
-    startTime: '06:00',
-    endTime: '22:30',
-    timings: '6:00 AM – 10:30 PM',
+    dateLabel: 'Feb 14 - Feb 16, 2026',
+    startDateISO: '2026-02-14',
+    endDateISO: '2026-02-16',
+    startTime: '05:30',
+    endTime: '23:00',
+    timings: '5:30 AM - 11:00 PM',
     neighborhood: 'Shahapur & Kapileshwar',
     venueName: 'Shri Kapileshwar Temple & Jatra Maidan',
     exactCrowdLocation: 'Kapileshwar Road, behind Belagavi Railway Overbridge, Shahapur',
@@ -492,14 +582,14 @@ export const INITIAL_EVENTS = [
     titleKn: 'ಬೆಳಗಾವಿ ರಂಗ್-ರಾಸ್ ನವರಾತ್ರಿ ಮತ್ತು ದಾಂಡಿಯಾ ರಾತ್ರಿಗಳು',
     localTag: 'ಸರ್ದಾರ್ ಮೈದಾನ · Community Garba',
     category: 'Public Festivals',
-    status: 'Upcoming',
+    status: 'Completed',
     featured: false,
-    dateLabel: 'Dec 11 – Dec 13, 2026',
-    startDateISO: '2026-12-11',
-    endDateISO: '2026-12-13',
-    startTime: '18:30',
-    endTime: '22:30',
-    timings: '6:30 PM – 10:30 PM',
+    dateLabel: 'Oct 11 - Oct 19, 2026',
+    startDateISO: '2026-10-11',
+    endDateISO: '2026-10-19',
+    startTime: '19:00',
+    endTime: '23:00',
+    timings: '7:00 PM - 11:00 PM',
     neighborhood: 'Camp & Fort Area',
     venueName: 'Sardar’s High School Ground',
     exactCrowdLocation: 'College Road, next to Central Bus Stand (CBT) & Lingaraj College Gate',

@@ -42,7 +42,7 @@ export function ScheduleTimeline({
   }, [events, selectedDay, lang]);
 
   return (
-    <section id="schedule" style={{ paddingBlock: '52px', background: 'var(--bg-page)' }}>
+    <section id="schedule" style={{ paddingBlock: '52px', background: 'transparent' }}>
       <div className="container">
         <div
           style={{

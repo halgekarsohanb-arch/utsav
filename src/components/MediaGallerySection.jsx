@@ -216,7 +216,7 @@ export function VideoReelModal({ event, onClose }) {
 export function MediaGallerySection({ events, onPlayVideo, onSelectEvent, lang, t }) {
   const [filterType, setFilterType] = useState('all');
 
-  const mediaCards = events.slice(0, 9);
+  const mediaCards = events.slice(0, 12);
 
   return (
     <section

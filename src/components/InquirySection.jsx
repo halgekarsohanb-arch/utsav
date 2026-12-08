@@ -89,7 +89,7 @@ export function InquirySection({ events, preselectedEventSlug = '' }) {
       id="inquiries"
       style={{
         paddingBlock: '56px',
-        background: 'var(--bg-page)',
+        background: 'transparent',
         borderTop: '1px solid var(--border-subtle)'
       }}
     >
